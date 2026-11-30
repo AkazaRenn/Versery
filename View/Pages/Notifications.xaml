@@ -10,6 +10,7 @@
     <components:RefreshListView
         x:Name="RefreshListView"
         MaxWidth="600"
+        VerticalAlignment="Top"
         ItemsSource="{x:Bind viewModel.ViewModels}"
         LoadLatest="{x:Bind viewModel.LoadLatestItems}"
         OnItemRealized="RefreshListView_OnItemRealized">

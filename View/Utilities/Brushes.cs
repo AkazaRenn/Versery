@@ -15,8 +15,11 @@ internal static partial class Brushes {
     public static readonly SolidColorBrush White = new(Colors.White);
 
     public static SolidColorBrush Reply => SkyBlue;
+    public static SolidColorBrush ReplyForeground => Black;
     public static SolidColorBrush Reblog => LimeGreen;
+    public static SolidColorBrush ReblogForeground => White;
     public static SolidColorBrush Favourite => Orange;
+    public static SolidColorBrush FavouriteForeground => White;
 
     public static FadeOutBrush CollapsedStatusOpacityMaskBrush => new(0.6f, 0.9f);
     public sealed partial class FadeOutBrush(float startPoint, float endPoint): XamlCompositionBrushBase {

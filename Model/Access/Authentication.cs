@@ -7,8 +7,8 @@ using System.Text.RegularExpressions;
 namespace Model.Access;
 
 public sealed partial class Authentication(string instance) {
-    private const string Scopes = "read write follow";
-    private const string RedirectUri = "urn:ietf:wg:oauth:2.0:oob";
+    private const string scopes = "read write push";
+    private const string redirectUri = "urn:ietf:wg:oauth:2.0:oob";
     private static readonly Regex oAuthRegex = OAuthRegex();
 
     private readonly AuthenticationClient authenticationClient = new(instance);
@@ -31,8 +31,8 @@ public sealed partial class Authentication(string instance) {
                 code: code,
                 codeVerifier: null,
                 grantType: "authorization_code",
-                redirectUri: RedirectUri,
-                scope: Scopes
+                redirectUri: redirectUri,
+                scope: scopes
             ));
             await client.NewUser(instance, auth.AccessToken);
         }
@@ -55,8 +55,8 @@ public sealed partial class Authentication(string instance) {
 
         var newAppRegistration = await authenticationClient.Apps.CreateApp(new CreateAppRequest(
             clientName: Constants.AppName,
-            redirectUris: [new Uri(RedirectUri)],
-            scopes: Scopes,
+            redirectUris: [new Uri(redirectUri)],
+            scopes: scopes,
             website: Constants.ProjectLink
         ));
 
@@ -64,7 +64,7 @@ public sealed partial class Authentication(string instance) {
         return newAppRegistration;
     }
 
-    private static string BuildOAuthUrl(string instance, CredentialApplication credentialApplication, string redirectUri = RedirectUri) {
+    private static string BuildOAuthUrl(string instance, CredentialApplication credentialApplication, string redirectUri = redirectUri) {
         if (string.IsNullOrWhiteSpace(instance)) {
             throw new InvalidOperationException("The instance must be set before you can connect");
         }
@@ -72,7 +72,7 @@ public sealed partial class Authentication(string instance) {
         var queryParameters = new Dictionary<string, string> {
             ["response_type"] = "code",
             ["client_id"] = credentialApplication.ClientId,
-            ["scope"] = Scopes,
+            ["scope"] = scopes,
             ["redirect_uri"] = redirectUri
         };
 

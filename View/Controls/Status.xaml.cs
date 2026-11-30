@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using System.Numerics;
-using View.Strings;
 using View.Utilities;
 
 namespace View.Controls;
@@ -22,23 +21,20 @@ internal sealed partial class Status: Grid {
     }
 
     public double AvatarSize {
-        get => PosterInfoGrid.Height;
-        set {
-            PosterInfoGrid.Height = AvatarButton.Height = AvatarButton.Width = value;
-            AvatarButton.CornerRadius = new(value / 2);
-        }
+        get => HeaderInfo.Height;
+        set => HeaderInfo.Height = value;
     }
     public double AvatarScale {
-        get => AvatarScaleTransform.ScaleX;
-        set => AvatarScaleTransform.ScaleX = AvatarScaleTransform.ScaleY = value;
+        get => HeaderInfo.AvatarScale;
+        set => HeaderInfo.AvatarScale = value;
     }
     public double DisplayNameFontSize {
-        get => DisplayNameRichTextBlock.FontSize;
-        set => DisplayNameRichTextBlock.FontSize = value;
+        get => HeaderInfo.PrimaryFontSize;
+        set => HeaderInfo.PrimaryFontSize = value;
     }
     public double PosterAccountFontSize {
-        get => PosterAccountTextBlock.FontSize;
-        set => PosterAccountTextBlock.FontSize = StatusTimeTextBlock.FontSize = value;
+        get => HeaderInfo.SecondaryFontSize;
+        set => HeaderInfo.SecondaryFontSize = value;
     }
     public double PostBodyLeftMargin {
         get => ContentStackPanel.Margin.Left;
@@ -50,8 +46,6 @@ internal sealed partial class Status: Grid {
     }
     public bool ShowQuote { get; set; } = false;
     public bool ReactButtons { get; set; } = false;
-
-    internal static string GetStatusTimeString(System.DateTimeOffset dateTime) => dateTime.RelativeStringShort;
 
     private void ShowSpoilerButtonIcon_SizeChanged(object sender, SizeChangedEventArgs e) {
         ShowSpoilerButtonIcon.CenterPoint = new Vector3((float)ShowSpoilerButtonIcon.ActualWidth / 2, (float)ShowSpoilerButtonIcon.ActualHeight / 2, 0);

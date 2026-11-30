@@ -10,67 +10,15 @@
     xmlns:fluenticons="using:FluentIcons.WinUI"
     xmlns:vm.shared="using:ViewModel.Shared"
     xmlns:ctcontrols="using:CommunityToolkit.WinUI.Controls"
-    RowDefinitions="Auto, Auto">
-
-    <Grid
-        x:Name="PosterInfoGrid"
+    RowDefinitions="Auto, Auto"
+    RowSpacing="8">
+    <components:HeaderInfo
+        x:Name="HeaderInfo"
         Grid.Row="0"
-        ColumnDefinitions="Auto, *, Auto"
-        RowDefinitions="*, *"
-        Margin="0, 0, 0, 8">
-        <components:ImageButton
-            x:Name="AvatarButton"
-            Grid.Column="0"
-            Grid.Row="0"
-            Grid.RowSpan="99"
-            Margin="0, 0, 8, 0">
-            <components:ImageButton.ImageSource>
-                <BitmapImage
-                    x:Name="PosterAvatarButtonBitmapImage"
-                    UriSource="{x:Bind ViewModel.Poster.Avatar, Mode=OneWay}"/>
-            </components:ImageButton.ImageSource>
-            <components:ImageButton.RenderTransform>
-                <ScaleTransform
-                    x:Name="AvatarScaleTransform"
-                    CenterX="0"
-                    CenterY="0"/>
-            </components:ImageButton.RenderTransform>
-        </components:ImageButton>
-
-        <RichTextBlock
-            x:Name="DisplayNameRichTextBlock"
-            Grid.Column="1"
-            Grid.Row="0"
-            FontWeight="Bold"
-            VerticalAlignment="Center"
-            TextTrimming="CharacterEllipsis"
-            TextWrapping="NoWrap"
-            IsTextSelectionEnabled="False"
-            extensions:RichTextBlock.Html="{x:Bind ViewModel.Poster.DisplayName, Mode=OneWay}"/>
-
-        <TextBlock
-            x:Name="StatusTimeTextBlock"
-            Grid.Column="2"
-            Grid.Row="0"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Margin="2, 0, 0, 0"
-            VerticalAlignment="Center"
-            HorizontalAlignment="Right"
-            TextWrapping="NoWrap"
-            IsTextSelectionEnabled="False"
-            Text="{x:Bind controls:Status.GetStatusTimeString(ViewModel.CreatedAt)}"/>
-
-        <TextBlock
-            x:Name="PosterAccountTextBlock"
-            Grid.Column="1"
-            Grid.Row="1"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            VerticalAlignment="Center"
-            TextTrimming="CharacterEllipsis"
-            TextWrapping="NoWrap"
-            IsTextSelectionEnabled="False"
-            Text="{x:Bind ViewModel.Poster.AccountName}"/>
-    </Grid>
+        Avatar="{x:Bind ViewModel.Poster.Avatar, Mode=OneWay}"
+        DisplayName="{x:Bind ViewModel.Poster.DisplayName, Mode=OneWay}"
+        Time="{x:Bind utilities:Converters.RelativeStringShort(ViewModel.CreatedAt)}"
+        Account="{x:Bind ViewModel.Poster.AccountName, Mode=OneWay}"/>
 
     <StackPanel
         x:Name="ContentStackPanel"
@@ -101,7 +49,7 @@
                     Icon="ChevronDown"
                     SizeChanged="ShowSpoilerButtonIcon_SizeChanged"
                     Scale="{x:Bind controls:Status.GetShowSpoilerButtonIconScale(ViewModel.Collapsed), Mode=OneWay}"
-                    ScaleTransition="{x:Bind utilities:Transitions.Vector3Transition}"> </fluenticons:FluentIcon>
+                    ScaleTransition="{x:Bind utilities:Transitions.Vector3Transition}"/>
             </Button>
         </Grid>
 
@@ -141,7 +89,7 @@
             ViewModel="{x:Bind ViewModel.Quote, Mode=OneWay}"
             BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
             BorderThickness="0.5"
-            CornerRadius="4"
+            CornerRadius="{StaticResource ControlCornerRadius}"
             Padding="8"
             AvatarSize="32"
             DisplayNameFontSize="13"
@@ -178,7 +126,7 @@
             Command="{x:Bind ViewModel.Card.InvokeCommand, Mode=OneWay}">
             <Grid
                 ColumnDefinitions="Auto, *"
-                CornerRadius="4">
+                CornerRadius="{StaticResource ControlCornerRadius}">
                 <Rectangle
                     x:Name="CardImageRectangle"
                     x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card.ImageRemote), Mode=OneWay}"
@@ -260,19 +208,19 @@
                     <fluenticons:FluentIcon
                         Icon="{x:Bind controls:Status.GetReblogIcon(ViewModel.CanBeReblogged)}"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.BoolToDoubleReversed(ViewModel.IsReblogged), Mode=OneWay}"
+                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsReblogged, 1, 0), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
                     <fluenticons:FluentIcon
                         Icon="ArrowRepeatAll"
                         Foreground="{x:Bind utilities:Brushes.Reblog}"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.BoolToDouble(ViewModel.IsReblogged), Mode=OneWay}"
+                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsReblogged, 0, 1), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
                     <Ellipse
                         Height="2"
                         Width="2"
                         Fill="{x:Bind utilities:Brushes.Reblog}"
-                        Opacity="{x:Bind utilities:Converters.BoolToDouble(ViewModel.IsReblogged), Mode=OneWay}"
+                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsReblogged, 0, 1), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
                 </Grid>
             </Button>
@@ -285,14 +233,14 @@
                     <fluenticons:FluentIcon
                         Icon="Star"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.BoolToDoubleReversed(ViewModel.IsFavourited), Mode=OneWay}"
+                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsFavourited, 1, 0), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
                     <fluenticons:FluentIcon
                         Icon="Star"
                         IconVariant="Filled"
                         Foreground="{x:Bind utilities:Brushes.Favourite}"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.BoolToDouble(ViewModel.IsFavourited), Mode=OneWay}"
+                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsFavourited, 0, 1), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
                 </Grid>
             </Button>

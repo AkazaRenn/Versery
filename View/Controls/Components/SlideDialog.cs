@@ -9,35 +9,34 @@ namespace View.Controls.Components;
 
 internal partial class SlideDialog: ContentDialog {
     public new UIElement? Content {
-        get => Container.Child;
-        set => Container.Child = value;
+        get => container.Child;
+        set => container.Child = value;
     }
 
-    private readonly Popup Popup = new() { IsOpen = false };
-    private readonly Border Container = new();
-    private readonly TranslateTransform ContainerTranslateTransform = new();
+    private readonly Popup popup = new() { IsOpen = false };
+    private readonly Border container = new();
+    private readonly TranslateTransform containerTranslateTransform = new();
+    private readonly EasingFunctionBase easingFunction = new CubicEase();
 
     public SlideDialog() {
         Visibility = Visibility.Collapsed;
-        Container.RenderTransform = ContainerTranslateTransform;
-        Container.Loaded += Container_Loaded;
-        Popup.Child = Container;
-        base.Content = Popup;
+        container.RenderTransform = containerTranslateTransform;
+        container.Loaded += Container_Loaded;
+        popup.Child = container;
+        base.Content = popup;
         Opened += ContentDialog_Opened;
 
         containerTranslationStoryboardAnimation = new() {
             Duration = Utilities.Transitions.DefaultDuration,
-            EasingFunction = new CubicEase() {
-                EasingMode = EasingMode.EaseOut,
-            },
+            EasingFunction = easingFunction,
         };
         transitionStoryboard.Children.Add(containerTranslationStoryboardAnimation);
-        Storyboard.SetTarget(containerTranslationStoryboardAnimation, ContainerTranslateTransform);
+        Storyboard.SetTarget(containerTranslationStoryboardAnimation, containerTranslateTransform);
         Storyboard.SetTargetProperty(containerTranslationStoryboardAnimation, "Y");
 
         smokeLayerOpacityStoryboardAnimation = new() {
             Duration = containerTranslationStoryboardAnimation.Duration,
-            EasingFunction = containerTranslationStoryboardAnimation.EasingFunction,
+            EasingFunction = easingFunction,
         };
         transitionStoryboard.Children.Add(smokeLayerOpacityStoryboardAnimation);
         Storyboard.SetTargetProperty(smokeLayerOpacityStoryboardAnimation, "Opacity");
@@ -46,7 +45,7 @@ internal partial class SlideDialog: ContentDialog {
     }
 
     private void TransitionStoryboard_Completed(object? sender, object e) {
-        Container.IsHitTestVisible = true;
+        container.IsHitTestVisible = true;
     }
 
     public async void HideGracefully() {
@@ -63,7 +62,7 @@ internal partial class SlideDialog: ContentDialog {
 
     public new void Hide() {
         base.Hide();
-        Popup.IsOpen = false;
+        popup.IsOpen = false;
     }
 
     private void ContentDialog_Opened(ContentDialog sender, ContentDialogOpenedEventArgs args) {
@@ -78,15 +77,15 @@ internal partial class SlideDialog: ContentDialog {
             smokeLayer.SizeChanged += SmokeLayer_SizeChanged;
         }
 
-        Container.Height = XamlRoot.Size.Height;
-        Container.Width = XamlRoot.Size.Width;
-        Popup.XamlRoot = XamlRoot;
-        Popup.IsOpen = true;
+        container.Height = XamlRoot.Size.Height;
+        container.Width = XamlRoot.Size.Width;
+        popup.XamlRoot = XamlRoot;
+        popup.IsOpen = true;
     }
 
     private void SmokeLayer_SizeChanged(object sender, SizeChangedEventArgs e) {
-        Container.Height = e.NewSize.Height;
-        Container.Width = e.NewSize.Width;
+        container.Height = e.NewSize.Height;
+        container.Width = e.NewSize.Width;
     }
 
     private void Container_Loaded(object sender, RoutedEventArgs e) {
@@ -101,12 +100,16 @@ internal partial class SlideDialog: ContentDialog {
         double distance = Content is FrameworkElement fe ? fe.ActualHeight + fe.Margin.Bottom : 0;
 
         if (enter) {
+            easingFunction.EasingMode = EasingMode.EaseOut;
+
             containerTranslationStoryboardAnimation.From = distance;
             containerTranslationStoryboardAnimation.To = 0;
 
             smokeLayerOpacityStoryboardAnimation.From = 0;
             smokeLayerOpacityStoryboardAnimation.To = 1;
         } else {
+            easingFunction.EasingMode = EasingMode.EaseIn;
+
             containerTranslationStoryboardAnimation.From = 0;
             containerTranslationStoryboardAnimation.To = distance;
 
@@ -114,7 +117,7 @@ internal partial class SlideDialog: ContentDialog {
             smokeLayerOpacityStoryboardAnimation.To = 0;
         }
 
-        Container.IsHitTestVisible = false;
+        container.IsHitTestVisible = false;
         transitionStoryboard.Begin();
     }
 }

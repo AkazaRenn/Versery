@@ -1,4 +1,5 @@
-﻿using Model.Server.Entities;
+﻿using Model.Access;
+using Model.Server.Entities;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -47,6 +48,12 @@ public static class Extensions {
     extension<T>(IEnumerable<T> enumerable) {
         public ICollection<T> ToCollection() {
             return enumerable is ICollection<T> collection ? collection : [.. enumerable];
+        }
+    }
+
+    extension(IEnumerable<CustomEmoji> emojis) {
+        public Dictionary<string, Task<Uri?>> Dictionary {
+            get => emojis.ToDictionary(x => x.Shortcode, x => Cache.Get(x.Url));
         }
     }
 

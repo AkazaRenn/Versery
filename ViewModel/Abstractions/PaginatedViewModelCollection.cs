@@ -86,7 +86,10 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
                 return;
             }
 
-            HasMoreEntitiesToLoad = entities.Length >= itemsCountPerLoad;
+            if (startingIndex > 0) {
+                HasMoreEntitiesToLoad = entities.Length >= itemsCountPerLoad;
+            }
+
             int currentVersion = Version;
             var viewModels = await Task.Run(() => {
                 var result = new ViewModel[entities.Length];
