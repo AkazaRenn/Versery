@@ -62,6 +62,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         }
 
         IsLoading = true;
+        var hasMoreEntitiesToLoad = HasMoreEntitiesToLoad;
 
         try {
             var entities = await Task.Run(async () => {
@@ -82,12 +83,10 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
                 return entities;
             });
 
+            hasMoreEntitiesToLoad = entities.Length >= itemsCountPerLoad;
+
             if (entities.Length == 0) {
                 return;
-            }
-
-            if (startingIndex > 0) {
-                HasMoreEntitiesToLoad = entities.Length >= itemsCountPerLoad;
             }
 
             int currentVersion = Version;
@@ -156,6 +155,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
             }
         } finally {
             IsLoading = false;
+            HasMoreEntitiesToLoad = hasMoreEntitiesToLoad;
         }
     }
 }

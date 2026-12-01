@@ -1,39 +1,26 @@
-﻿using Microsoft.UI.Xaml;
+﻿using DependencyPropertyGenerator;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
 using View.Interfaces;
 
 namespace View.Extensions;
 
+[AttachedDependencyProperty<bool, DependencyObject>("AutoPause", DefaultValue = false)]
 public static partial class Image {
     private static readonly Dictionary<Window, HashSet<Microsoft.UI.Xaml.Controls.Image>> registeredImages = [];
 
-    public static readonly DependencyProperty AutoPauseProperty = DependencyProperty.RegisterAttached(
-        "AutoPause",
-        typeof(bool),
-        typeof(Image),
-        new PropertyMetadata(false, OnAutoPauseChanged)
-    );
-
-    public static bool GetAutoPause(DependencyObject obj) {
-        return (bool)obj.GetValue(AutoPauseProperty);
-    }
-
-    public static void SetAutoPause(DependencyObject obj, bool value) {
-        obj.SetValue(AutoPauseProperty, value);
-    }
-
-    private static void OnAutoPauseChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-        if ((bool)e.OldValue == (bool)e.NewValue) {
+    static partial void OnAutoPauseChanged(DependencyObject dependencyObject, bool oldValue, bool newValue) {
+        if (oldValue == newValue) {
             return;
         }
 
-        if (d is not Microsoft.UI.Xaml.Controls.Image image) {
+        if (dependencyObject is not Microsoft.UI.Xaml.Controls.Image image) {
             return;
         }
 
         image.Loaded -= Image_Loaded;
         image.Unloaded -= Image_Unloaded;
-        if ((bool)e.NewValue) {
+        if (newValue) {
             image.Loaded += Image_Loaded;
             image.Unloaded += Image_Unloaded;
         }

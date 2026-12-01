@@ -1,3 +1,4 @@
+using DependencyPropertyGenerator;
 using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -8,16 +9,10 @@ using View.Utilities;
 
 namespace View.Controls;
 
+[DependencyProperty<ViewModel.Controls.Status>("ViewModel")]
 internal sealed partial class Status: Grid {
-    public ViewModel.Controls.Status? ViewModel {
-        get;
-        set {
-            if (field != value) {
-                postBodyGridStoryboard.Stop();
-                field = value;
-                Bindings.Update();
-            }
-        }
+    partial void OnViewModelChanged() {
+        postBodyGridStoryboard.Stop();
     }
 
     public double AvatarSize {
@@ -65,8 +60,8 @@ internal sealed partial class Status: Grid {
         }
     }
 
-    internal static double GetPostBodyGridInitialHeight(bool collapsed) => collapsed ? 0 : double.PositiveInfinity;
-    internal static double GetPostBodyGridInitialOpacity(bool collapsed) => collapsed ? 0 : 1;
+    internal static double GetPostBodyGridInitialHeight(ViewModel.Controls.Status? viewModel) => viewModel?.Collapsed is true ? 0 : double.PositiveInfinity;
+    internal static double GetPostBodyGridInitialOpacity(ViewModel.Controls.Status? viewModel) => viewModel?.Collapsed is true ? 0 : 1;
     private void PostBodyRichTextBlock_SizeChanged(object sender, SizeChangedEventArgs e) {
         if (ViewModel?.SpoilerText is not null) {
             return;
@@ -142,8 +137,8 @@ internal sealed partial class Status: Grid {
         postBodyGridStoryboard.Begin();
     }
 
-    private bool LoadQuote(ViewModel.Controls.Status? quote) => ShowQuote && (quote is not null);
-    private bool LoadMedia(ViewModel.Shared.MediaPreview[]? media) => media?.Length > 0;
+    private bool LoadQuote(ViewModel.Controls.Status? quote) => ShowQuote && quote is not null;
+    internal static bool LoadMedia(ViewModel.Shared.MediaPreview[]? media) => media?.Length > 0;
 
     internal static Thickness ReactButtonPadding => new(4, 4, 4, 4);
     internal static double ReactButtonFontSize => 16;

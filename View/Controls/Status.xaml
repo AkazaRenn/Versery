@@ -17,7 +17,7 @@
         Grid.Row="0"
         Avatar="{x:Bind ViewModel.Poster.Avatar, Mode=OneWay}"
         DisplayName="{x:Bind ViewModel.Poster.DisplayName, Mode=OneWay}"
-        Time="{x:Bind utilities:Converters.RelativeStringShort(ViewModel.CreatedAt)}"
+        Time="{x:Bind utilities:Converters.RelativeStringShort(ViewModel.CreatedAt), Mode=OneWay}"
         Account="{x:Bind ViewModel.Poster.AccountName, Mode=OneWay}"/>
 
     <StackPanel
@@ -26,7 +26,7 @@
         Spacing="8">
         <Grid
             x:Name="SpoilerTextGrid"
-            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.SpoilerText), Mode=OneWay}"
+            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.SpoilerText), Mode=OneWay, FallbackValue=False}"
             ColumnDefinitions="*, Auto"
             ColumnSpacing="4">
             <RichTextBlock
@@ -55,8 +55,8 @@
 
         <Grid
             x:Name="PostBodyGrid"
-            Opacity="{x:Bind controls:Status.GetPostBodyGridInitialOpacity(ViewModel.Collapsed)}"
-            MaxHeight="{x:Bind controls:Status.GetPostBodyGridInitialHeight(ViewModel.Collapsed)}">
+            Opacity="{x:Bind controls:Status.GetPostBodyGridInitialOpacity(ViewModel), Mode=OneWay}"
+            MaxHeight="{x:Bind controls:Status.GetPostBodyGridInitialHeight(ViewModel), Mode=OneWay}">
             <ctcontrols:OpacityMaskView
                 x:Name="PostBodyGridOpacityMaskView"
                 OpacityMask="{x:Bind utilities:Values.NullUIElement}">
@@ -85,7 +85,7 @@
 
         <controls:Status
             x:Name="QuoteStatus"
-            x:Load="{x:Bind LoadQuote(ViewModel.Quote), Mode=OneWay}"
+            x:Load="{x:Bind LoadQuote(ViewModel.Quote), Mode=OneWay, FallbackValue=False}"
             ViewModel="{x:Bind ViewModel.Quote, Mode=OneWay}"
             BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
             BorderThickness="0.5"
@@ -98,7 +98,7 @@
 
         <components:MediaGrid
             x:Name="MediaGrid"
-            x:Load="{x:Bind LoadMedia(ViewModel.Media), Mode=OneWay}"
+            x:Load="{x:Bind controls:Status.LoadMedia(ViewModel.Media), Mode=OneWay, FallbackValue=False}"
             CornerRadius="{StaticResource ControlCornerRadius}"
             ColumnSpacing="2"
             RowSpacing="2"
@@ -117,7 +117,7 @@
 
         <Button
             x:Name="CardButton"
-            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card), Mode=OneWay}"
+            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card), Mode=OneWay, FallbackValue=False}"
             Height="96"
             HorizontalAlignment="Stretch"
             VerticalContentAlignment="Stretch"
@@ -129,7 +129,7 @@
                 CornerRadius="{StaticResource ControlCornerRadius}">
                 <Rectangle
                     x:Name="CardImageRectangle"
-                    x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card.ImageRemote), Mode=OneWay}"
+                    x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card.ImageRemote), Mode=OneWay, FallbackValue=False}"
                     Width="96">
                     <Rectangle.Fill>
                         <ImageBrush
@@ -168,7 +168,7 @@
                         Text="{x:Bind ViewModel.Card.Description, Mode=OneWay}"/>
                     <TextBlock
                         x:Name="CardProviderNameTextBlock"
-                        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrEmpty(ViewModel.Card.ProviderName), Mode=OneWay}"
+                        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrEmpty(ViewModel.Card.ProviderName), Mode=OneWay, FallbackValue=False}"
                         Grid.Row="2"
                         Margin="0, 4, 0, 0"
                         FontSize="12"
@@ -202,11 +202,11 @@
                 Grid.Column="2"
                 Style="{StaticResource SubtleButtonStyle}"
                 Padding="{x:Bind controls:Status.ReactButtonPadding}"
-                IsEnabled="{x:Bind ViewModel.CanBeReblogged}"
-                Command="{x:Bind ViewModel.ToggleRebloggedCommand}">
+                IsEnabled="{x:Bind ViewModel.CanBeReblogged, Mode=OneWay}"
+                Command="{x:Bind ViewModel.ToggleRebloggedCommand, Mode=OneWay}">
                 <Grid>
                     <fluenticons:FluentIcon
-                        Icon="{x:Bind controls:Status.GetReblogIcon(ViewModel.CanBeReblogged)}"
+                        Icon="{x:Bind controls:Status.GetReblogIcon(ViewModel.CanBeReblogged), Mode=OneWay}"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
                         Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsReblogged, 1, 0), Mode=OneWay}"
                         OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
@@ -228,7 +228,7 @@
                 Grid.Column="4"
                 Style="{StaticResource SubtleButtonStyle}"
                 Padding="{x:Bind controls:Status.ReactButtonPadding}"
-                Command="{x:Bind ViewModel.ToggleFavouritedCommand}">
+                Command="{x:Bind ViewModel.ToggleFavouritedCommand, Mode=OneWay}">
                 <Grid>
                     <fluenticons:FluentIcon
                         Icon="Star"

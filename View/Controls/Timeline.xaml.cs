@@ -1,26 +1,14 @@
+using DependencyPropertyGenerator;
 using Microsoft.UI.Xaml.Controls;
 
 namespace View.Controls;
 
+[DependencyProperty<ViewModel.Controls.Timeline>("ViewModel")]
 internal sealed partial class Timeline: Grid {
-    public ViewModel.Controls.Timeline? ViewModel {
-        get;
-        set {
-            if (field != value) {
-                field = value;
-                if (DispatcherQueue.HasThreadAccess) {
-                    Bindings.Update();
-                } else {
-                    _ = DispatcherQueue.TryEnqueue(Bindings.Update);
-                }
-            }
-        }
-    }
-
     public Timeline() {
         InitializeComponent();
     }
 
-    private double PosterAvatarScale => ((ViewModel?.Reblogger is null) && ViewModel?.Content.IsReply == false) ? 1 : 0.9;
-    private bool LoadReplyIconBorder => (ViewModel?.Reblogger is null) && (ViewModel?.Content.IsReply == true);
+    internal static double GetPosterAvatarScale(ViewModel.Controls.Timeline? viewModel) => ((viewModel?.Reblogger is null) && viewModel?.Content.IsReply == false) ? 1 : 0.9;
+    internal static bool LoadReplyIconBorder(ViewModel.Controls.Timeline? viewModel) => (viewModel?.Reblogger is null) && (viewModel?.Content.IsReply == true);
 }

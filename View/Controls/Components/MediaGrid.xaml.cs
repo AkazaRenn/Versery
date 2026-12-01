@@ -1,6 +1,7 @@
 // Recreated from
 // https://github.com/mastodon/mastodon-android/blob/1f4152b588f05ffafa93bc4e9a422ad9653195af/mastodon/src/main/java/org/joinmastodon/android/ui/views/MediaGridLayout.java
 
+using DependencyPropertyGenerator;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Collections;
@@ -10,6 +11,7 @@ using Windows.Foundation;
 
 namespace View.Controls.Components;
 
+[DependencyProperty<bool>("MediaPreviewsHidden", DefaultValue = true)]
 internal sealed partial class MediaGrid: Grid {
     private TiledLayout? layout = null;
     private double[] layoutRatios = [];
@@ -37,35 +39,23 @@ internal sealed partial class MediaGrid: Grid {
         set => PanelGrid.RowSpacing = value;
     }
 
-    public static readonly DependencyProperty MediaPreviewsHiddenProperty =
-        DependencyProperty.Register(
-            nameof(MediaPreviewsHidden),
-            typeof(bool),
-            typeof(MediaGrid),
-            new PropertyMetadata(true, OnMediaPreviewsHiddenChanged));
-    public bool MediaPreviewsHidden {
-        get => (bool)GetValue(MediaPreviewsHiddenProperty);
-        set => SetValue(MediaPreviewsHiddenProperty, value);
-    }
-    private static void OnMediaPreviewsHiddenChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
-        var grid = (MediaGrid)sender;
-        var value = (bool)args.NewValue;
-        if (value) {
-            grid.MediaVisibilityButton.Scale = Vector3.One;
-            grid.MediaVisibilityButtonBorder.VerticalAlignment = VerticalAlignment.Center;
-            grid.MediaVisibilityButtonBorder.HorizontalAlignment = HorizontalAlignment.Center;
-            grid.MediaVisibilityButtonEyeOff.Opacity = 1;
-            grid.MediaVisibilityButtonEye.Opacity = 0;
-            foreach (var child in grid.PanelGrid.Children.Cast<MediaPreview>()) {
+    partial void OnMediaPreviewsHiddenChanged(bool newValue) {
+        if (newValue) {
+            MediaVisibilityButton.Scale = Vector3.One;
+            MediaVisibilityButtonBorder.VerticalAlignment = VerticalAlignment.Center;
+            MediaVisibilityButtonBorder.HorizontalAlignment = HorizontalAlignment.Center;
+            MediaVisibilityButtonEyeOff.Opacity = 1;
+            MediaVisibilityButtonEye.Opacity = 0;
+            foreach (var child in PanelGrid.Children.Cast<MediaPreview>()) {
                 child.BlurOn = true;
             }
         } else {
-            grid.MediaVisibilityButton.Scale = new(0.5f, 0.5f, 1);
-            grid.MediaVisibilityButtonBorder.VerticalAlignment = VerticalAlignment.Top;
-            grid.MediaVisibilityButtonBorder.HorizontalAlignment = HorizontalAlignment.Left;
-            grid.MediaVisibilityButtonEyeOff.Opacity = 0;
-            grid.MediaVisibilityButtonEye.Opacity = 1;
-            foreach (var child in grid.PanelGrid.Children.Cast<MediaPreview>()) {
+            MediaVisibilityButton.Scale = new(0.5f, 0.5f, 1);
+            MediaVisibilityButtonBorder.VerticalAlignment = VerticalAlignment.Top;
+            MediaVisibilityButtonBorder.HorizontalAlignment = HorizontalAlignment.Left;
+            MediaVisibilityButtonEyeOff.Opacity = 0;
+            MediaVisibilityButtonEye.Opacity = 1;
+            foreach (var child in PanelGrid.Children.Cast<MediaPreview>()) {
                 child.BlurOn = false;
             }
         }

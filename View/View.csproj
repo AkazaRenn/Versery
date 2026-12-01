@@ -13,6 +13,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.Animations" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.RichSuggestBox" />
+    <PackageReference Include="DependencyPropertyGenerator" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
     <PackageReference Include="DevEnvy.FFmpeg.Binaries.LGPLv3.Runtime.win-arm64" />
     <PackageReference Include="DevEnvy.FFmpeg.Binaries.LGPLv3.Runtime.win-x64" />
     <PackageReference Include="FFmpeg.AutoGen.Abstractions" />

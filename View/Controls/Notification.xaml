@@ -23,7 +23,7 @@
             VerticalAlignment="Center"
             ScrollViewer.HorizontalScrollMode="Auto"
             ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-            ItemsSource="{x:Bind ViewModel.Group.SampleAccounts}">
+            ItemsSource="{x:Bind ViewModel.Group.SampleAccounts, Mode=OneWay}">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="Padding" Value="8, 0, 0, 0" />
@@ -62,9 +62,9 @@
             Width="40"
             CornerRadius="999"
             HorizontalAlignment="Left"
-            Background="{x:Bind controls:Notification.GetTypeBackgroundBrush(ViewModel.Group.Type)}">
+            Background="{x:Bind controls:Notification.GetTypeBackgroundBrush(ViewModel.Group.Type), Mode=OneWay}">
             <fluenticons:FluentIcon
-                Icon="{x:Bind controls:Notification.GetTypeIcon(ViewModel.Group.Type)}"
+                Icon="{x:Bind controls:Notification.GetTypeIcon(ViewModel.Group.Type), Mode=OneWay}"
                 IconVariant="Filled"
                 Foreground="{x:Bind utilities:Brushes.White}"/>
         </Border>
@@ -72,7 +72,7 @@
 
     <components:HeaderInfo
         x:Name="HeaderInfo"
-        x:Load="{x:Bind utilities:Converters.Equals(ViewModel.Group.SampleAccounts.Count, 1)}"
+        x:Load="{x:Bind utilities:Converters.Equals(ViewModel.Group.SampleAccounts.Count, 1), Mode=OneWay}"
         Grid.Row="0"
         Height="40"
         Avatar="{x:Bind ViewModel.Group.SampleAccounts[0].Avatar, Mode=OneWay}"
@@ -91,10 +91,10 @@
             Height="20"
             Width="20"
             CornerRadius="999"
-            Background="{x:Bind controls:Notification.GetTypeBackgroundBrush(ViewModel.Group.Type)}">
+            Background="{x:Bind controls:Notification.GetTypeBackgroundBrush(ViewModel.Group.Type), Mode=OneWay}">
             <fluenticons:FluentIcon
                 x:Name="ReplyIcon"
-                Icon="{x:Bind controls:Notification.GetTypeIcon(ViewModel.Group.Type)}"
+                Icon="{x:Bind controls:Notification.GetTypeIcon(ViewModel.Group.Type), Mode=OneWay}"
                 IconVariant="Filled"
                 FontSize="12"
                 Foreground="{x:Bind utilities:Brushes.White}"/>
@@ -108,23 +108,23 @@
         TextWrapping="WrapWholeWords"
         TextTrimming="WordEllipsis"
         IsTextSelectionEnabled="False"
-        MaxLines="{x:Bind controls:Notification.GetSupplementalContentRichTextBlockMaxLines(ViewModel.Group.Type)}"
+        MaxLines="{x:Bind controls:Notification.GetSupplementalContentRichTextBlockMaxLines(ViewModel.Group.Type), Mode=OneWay}"
         Margin="48, 0, 0, 0"
         extensions:RichTextBlock.Html="{x:Bind ViewModel.Group.SupplementalContent, Mode=OneWay}"/>
 
     <Grid
         x:Name="InfoTextBlock"
-        x:Load="{x:Bind controls:Notification.LoadInfoGrid(ViewModel.Group.Type)}"
+        x:Load="{x:Bind controls:Notification.LoadInfoGrid(ViewModel.Group.Type), Mode=OneWay}"
         ColumnDefinitions="*, Auto, Auto"
         Margin="48, 0, 0, 0">
         <TextBlock
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="{x:Bind controls:Notification.GetInfoTextBlockText(ViewModel.Group.Type)}"/>
+            Text="{x:Bind controls:Notification.GetInfoTextBlockText(ViewModel.Group.Type), Mode=OneWay}"/>
     </Grid>
 
     <controls:Status
         x:Name="Status"
-        x:Load="{x:Bind controls:Notification.LoadStatus(ViewModel.Group.Type)}"
+        x:Load="{x:Bind controls:Notification.LoadStatus(ViewModel.Group.Type), Mode=OneWay}"
         Padding="0, 4, 0, 0"
         AvatarSize="40"
         AvatarScale="0.9"
@@ -135,5 +135,5 @@
         PostBodyLeftMargin="48"
         ShowQuote="True"
         ReactButtons="True"
-        ViewModel="{x:Bind ViewModel.Group.Status}"/>
+        ViewModel="{x:Bind ViewModel.Group.Status, Mode=OneWay}"/>
 </StackPanel>

@@ -7,7 +7,7 @@
     xmlns:controls="using:View.Controls"
     xmlns:extensions="using:View.Extensions"
     xmlns:fluenticons="using:FluentIcons.WinUI"
-    ColumnDefinitions="48, *"
+    ColumnDefinitions="40, *"
     ColumnSpacing="8"
     RowDefinitions="Auto, Auto"
     Padding="8, 4, 8, 8"
@@ -15,7 +15,7 @@
     BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}">
     <fluenticons:FluentIcon
         x:Name="ReactorIcon"
-        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger)}"
+        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger), Mode=OneWay, FallbackValue=False}"
         Grid.Column="0"
         Grid.Row="0"
         HorizontalAlignment="Right"
@@ -25,7 +25,7 @@
 
     <RichTextBlock
         x:Name="ReactorDisplayName"
-        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger)}"
+        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger), Mode=OneWay, FallbackValue=False}"
         Grid.Column="1"
         Grid.Row="0"
         FontSize="13"
@@ -40,17 +40,17 @@
         Grid.Row="1"
         Padding="0, 4, 0, 0"
         AvatarSize="40"
-        AvatarScale="{x:Bind PosterAvatarScale}"
+        AvatarScale="{x:Bind controls:Timeline.GetPosterAvatarScale(ViewModel), Mode=OneWay}"
         DisplayNameFontSize="14"
         PosterAccountFontSize="13"
         PostBodyFontSize="14"
         PostBodyLeftMargin="48"
         ShowQuote="True"
         ReactButtons="True"
-        ViewModel="{x:Bind ViewModel.Content}">
+        ViewModel="{x:Bind ViewModel.Content, Mode=OneWay}">
         <Border
             x:Name="RebloggerAvatarBorder"
-            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger)}"
+            x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Reblogger), Mode=OneWay, FallbackValue=False}"
             VerticalAlignment="Top"
             HorizontalAlignment="Left"
             Margin="20, 20, 0, 0"
@@ -69,7 +69,7 @@
 
         <Border
             x:Name="ReplyIconBorder"
-            x:Load="{x:Bind LoadReplyIconBorder}"
+            x:Load="{x:Bind controls:Timeline.LoadReplyIconBorder(ViewModel), Mode=OneWay}"
             VerticalAlignment="Top"
             HorizontalAlignment="Left"
             Margin="20, 20, 0, 0"

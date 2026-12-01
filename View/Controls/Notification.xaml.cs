@@ -1,3 +1,4 @@
+using DependencyPropertyGenerator;
 using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -7,17 +8,8 @@ using ViewModel.Enumerations;
 
 namespace View.Controls;
 
+[DependencyProperty<ViewModel.Controls.Notification>("ViewModel")]
 internal sealed partial class Notification: StackPanel {
-    public ViewModel.Controls.Notification? ViewModel {
-        get;
-        set {
-            if (field != value) {
-                field = value;
-                Bindings.Update();
-            }
-        }
-    }
-
     internal static string GetRemainingNotificationsCount(int RemainingNotificationsCount) => $"+{RemainingNotificationsCount}";
     internal static Icon GetTypeIcon(NotificationType type) => type switch {
         NotificationType.Mention => Icon.Mention,

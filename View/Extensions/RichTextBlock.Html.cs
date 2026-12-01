@@ -1,3 +1,4 @@
+using DependencyPropertyGenerator;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Documents;
 using View.Controls.Components;
@@ -5,29 +6,15 @@ using ViewModel.Extensions;
 
 namespace View.Extensions;
 
-internal static partial class RichTextBlock {
-    public static readonly DependencyProperty HtmlProperty = DependencyProperty.RegisterAttached(
-        "Html",
-        typeof(Html),
-        typeof(RichTextBlock),
-        new PropertyMetadata(null, OnHtmlChangedAsync)
-    );
-
-    public static Html? GetHtml(DependencyObject obj) {
-        return (Html?)obj.GetValue(HtmlProperty);
-    }
-
-    public static void SetHtml(DependencyObject obj, Html? value) {
-        obj.SetValue(HtmlProperty, value);
-    }
-
-    private static async void OnHtmlChangedAsync(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-        if ((e.OldValue == e.NewValue) ||
-            (e.NewValue is not Html newVm)) {
+[AttachedDependencyProperty<Html, DependencyObject>("Html")]
+public static partial class RichTextBlock {
+    static async partial void OnHtmlChanged(DependencyObject dependencyObject, Html? oldValue, Html? newValue) {
+        if ((oldValue == newValue) ||
+            (newValue is not Html newVm)) {
             return;
         }
 
-        if (d is Microsoft.UI.Xaml.Controls.RichTextBlock richTextBlock) {
+        if (dependencyObject is Microsoft.UI.Xaml.Controls.RichTextBlock richTextBlock) {
             richTextBlock.Blocks.Clear();
             RenderRichContent(richTextBlock, newVm.ContentToken, newVm.Emojis);
             richTextBlock.MaxHeight = double.PositiveInfinity;

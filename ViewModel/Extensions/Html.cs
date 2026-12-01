@@ -68,11 +68,12 @@ public sealed class Html {
         return new ContentToken(paragraphs);
 
         void FlushCurrentParagraph() {
-            if (currentParagraphInlines.Count == 0) {
-                return;
+            if (currentParagraphInlines.Any(inline =>
+                inline is not TextToken text ||
+                text.Text.Any(character => character is not (' ' or '\t' or '\r' or '\n' or '\f')))) {
+                paragraphs.Add(new ParagraphToken([.. currentParagraphInlines]));
             }
 
-            paragraphs.Add(new ParagraphToken([.. currentParagraphInlines]));
             currentParagraphInlines.Clear();
         }
     }

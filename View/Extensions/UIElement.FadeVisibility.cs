@@ -1,35 +1,22 @@
 using CommunityToolkit.WinUI.Animations;
+using DependencyPropertyGenerator;
 using Microsoft.UI.Xaml;
 using View.Utilities;
 
 namespace View.Extensions;
 
+[AttachedDependencyProperty<bool, DependencyObject>("FadeVisibility", DefaultValue = false)]
 public static partial class UIElement {
-    public static readonly DependencyProperty FadeVisibilityProperty = DependencyProperty.RegisterAttached(
-        "FadeVisibility",
-        typeof(bool),
-        typeof(UIElement),
-        new PropertyMetadata(false, OnFadeVisibilityChanged)
-    );
-
-    public static bool GetFadeVisibility(DependencyObject obj) {
-        return (bool)obj.GetValue(FadeVisibilityProperty);
-    }
-
-    public static void SetFadeVisibility(DependencyObject obj, bool value) {
-        obj.SetValue(FadeVisibilityProperty, value);
-    }
-
-    private static void OnFadeVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-        if ((bool)e.OldValue == (bool)e.NewValue) {
+    static partial void OnFadeVisibilityChanged(DependencyObject dependencyObject, bool oldValue, bool newValue) {
+        if (oldValue == newValue) {
             return;
         }
 
-        if (d is not Microsoft.UI.Xaml.UIElement element) {
+        if (dependencyObject is not Microsoft.UI.Xaml.UIElement element) {
             return;
         }
 
-        if ((bool)e.NewValue) {
+        if (newValue) {
             // The toolkit requires separate animation instances per element.
             Implicit.SetShowAnimations(element, [
                 new OpacityAnimation {
