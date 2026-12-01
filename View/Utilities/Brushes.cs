@@ -9,17 +9,34 @@ internal static partial class Brushes {
     public static readonly SolidColorBrush Transparent = new(Colors.Transparent);
     public static readonly SolidColorBrush TransparentBlack025 = new(Colors.Black) { Opacity = 0.25 };
     public static readonly SolidColorBrush Black = new(Colors.Black);
+    public static readonly SolidColorBrush DarkMagenta = new(Colors.DarkMagenta);
+    public static readonly SolidColorBrush DarkOliveGreen = new(Colors.DarkOliveGreen);
+    public static readonly SolidColorBrush DarkSlateBlue = new(Colors.DarkSlateBlue);
+    public static readonly SolidColorBrush Firebrick = new(Colors.Firebrick);
+    public static readonly SolidColorBrush Green = new(Colors.Green);
+    public static readonly SolidColorBrush Indigo = new(Colors.Indigo);
     public static readonly SolidColorBrush LimeGreen = new(Colors.LimeGreen);
-    public static readonly SolidColorBrush SkyBlue = new(Colors.SkyBlue);
+    public static readonly SolidColorBrush MediumBlue = new(Colors.MediumBlue);
+    public static readonly SolidColorBrush MediumVioletRed = new(Colors.MediumVioletRed);
     public static readonly SolidColorBrush Orange = new(Colors.Orange);
+    public static readonly SolidColorBrush RoyalBlue = new(Colors.RoyalBlue);
+    public static readonly SolidColorBrush Sienna = new(Colors.Sienna);
+    public static readonly SolidColorBrush Teal = new(Colors.Teal);
     public static readonly SolidColorBrush White = new(Colors.White);
 
-    public static SolidColorBrush Reply => SkyBlue;
-    public static SolidColorBrush ReplyForeground => Black;
+    public static SolidColorBrush Mention => MediumVioletRed;
     public static SolidColorBrush Reblog => LimeGreen;
-    public static SolidColorBrush ReblogForeground => White;
+    public static SolidColorBrush Follow => RoyalBlue;
     public static SolidColorBrush Favourite => Orange;
-    public static SolidColorBrush FavouriteForeground => White;
+    public static SolidColorBrush Status => Firebrick;
+    public static SolidColorBrush Poll => Sienna;
+    public static SolidColorBrush Update => DarkOliveGreen;
+    public static SolidColorBrush AdminSignUp => Green;
+    public static SolidColorBrush AdminReport => Teal;
+    public static SolidColorBrush SeveredRelationships => MediumBlue;
+    public static SolidColorBrush ModerationWarning => DarkSlateBlue;
+    public static SolidColorBrush Quote => Indigo;
+    public static SolidColorBrush QuotedUpdate => DarkMagenta;
 
     public static FadeOutBrush CollapsedStatusOpacityMaskBrush => new(0.6f, 0.9f);
     public sealed partial class FadeOutBrush(float startPoint, float endPoint): XamlCompositionBrushBase {

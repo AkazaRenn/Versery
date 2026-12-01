@@ -77,11 +77,11 @@
             Height="20"
             Width="20"
             CornerRadius="999"
-            Background="{x:Bind utilities:Brushes.Reply}">
+            Background="{x:Bind utilities:Brushes.Mention}">
             <fluenticons:FluentIcon
                 x:Name="ReplyIcon"
                 Icon="ArrowReply"
-                Foreground="{x:Bind utilities:Brushes.Black}"
+                Foreground="{x:Bind utilities:Brushes.White}"
                 IconVariant="Filled"
                 FontSize="12"/>
         </Border>

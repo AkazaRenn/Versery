@@ -162,7 +162,4 @@
   <data name="Controls_Notification_UnknownTextBlock.Text" xml:space="preserve">
     <value>Unsupported notification type</value>
   </data>
-  <data name="Controls_Notification_FollowTextBlock.Text" xml:space="preserve">
-    <value>Followed you</value>
-  </data>
 </root>

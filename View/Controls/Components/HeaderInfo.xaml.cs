@@ -17,6 +17,10 @@ internal sealed partial class HeaderInfo: Grid {
         get => AvatarScaleTransform.ScaleX;
         set => AvatarScaleTransform.ScaleX = AvatarScaleTransform.ScaleY = value;
     }
+    public double AvatarScaleCenter {
+        get => AvatarScaleTransform.CenterX;
+        set => AvatarScaleTransform.CenterX = AvatarScaleTransform.CenterY = value;
+    }
     public Html? DisplayName {
         get => DisplayNameRichTextBlock.Html;
         set => DisplayNameRichTextBlock.Html = value;

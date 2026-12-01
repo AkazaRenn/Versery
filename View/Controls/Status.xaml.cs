@@ -28,6 +28,10 @@ internal sealed partial class Status: Grid {
         get => HeaderInfo.AvatarScale;
         set => HeaderInfo.AvatarScale = value;
     }
+    public double AvatarScaleCenter {
+        get => HeaderInfo.AvatarScaleCenter;
+        set => HeaderInfo.AvatarScaleCenter = value;
+    }
     public double DisplayNameFontSize {
         get => HeaderInfo.PrimaryFontSize;
         set => HeaderInfo.PrimaryFontSize = value;

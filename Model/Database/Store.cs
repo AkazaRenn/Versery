@@ -93,7 +93,20 @@ internal sealed class Store<T>: IDisposable
     }
 
     private sealed class JsonValueSerializer(JsonTypeInfo<T> typeInfo): ISerializer<T> {
+        private readonly ThreadLocal<byte[]?> cachedBytes = new();
+
         public Memory<byte> Serialize(in T entry) => JsonSerializer.SerializeToUtf8Bytes(entry, typeInfo);
+        public int GetMaxByteCount(in T entry) {
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(entry, typeInfo);
+            cachedBytes.Value = bytes;
+            return bytes.Length;
+        }
+        public int Serialize(in T entry, Span<byte> destination) {
+            var bytes = cachedBytes.Value ?? JsonSerializer.SerializeToUtf8Bytes(entry, typeInfo);
+            cachedBytes.Value = null;
+            bytes.CopyTo(destination);
+            return bytes.Length;
+        }
         public T Deserialize(Memory<byte> bytes) => JsonSerializer.Deserialize(bytes.Span, typeInfo)!;
     }
 }

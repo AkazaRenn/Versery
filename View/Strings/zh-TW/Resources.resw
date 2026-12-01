@@ -162,7 +162,4 @@
   <data name="Controls_Notification_UnknownTextBlock.Text" xml:space="preserve">
     <value>不支援的通知類型</value>
   </data>
-  <data name="Controls_Notification_FollowTextBlock.Text" xml:space="preserve">
-    <value>已追隨你</value>
-  </data>
 </root>
