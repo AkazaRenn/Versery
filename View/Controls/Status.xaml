@@ -207,9 +207,7 @@
                 <Grid>
                     <fluenticons:FluentIcon
                         Icon="{x:Bind controls:Status.GetReblogIcon(ViewModel.CanBeReblogged), Mode=OneWay}"
-                        FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsReblogged, 1, 0), Mode=OneWay}"
-                        OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
+                        FontSize="{x:Bind controls:Status.ReactButtonFontSize}"/>
                     <fluenticons:FluentIcon
                         Icon="ArrowRepeatAll"
                         Foreground="{x:Bind utilities:Brushes.Reblog}"
@@ -232,16 +230,17 @@
                 <Grid>
                     <fluenticons:FluentIcon
                         Icon="Star"
-                        FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
-                        Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsFavourited, 1, 0), Mode=OneWay}"
-                        OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
+                        FontSize="{x:Bind controls:Status.ReactButtonFontSize}"/>
                     <fluenticons:FluentIcon
                         Icon="Star"
                         IconVariant="Filled"
                         Foreground="{x:Bind utilities:Brushes.Favourite}"
                         FontSize="{x:Bind controls:Status.ReactButtonFontSize}"
                         Opacity="{x:Bind utilities:Converters.Select(ViewModel.IsFavourited, 0, 1), Mode=OneWay}"
-                        OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"/>
+                        OpacityTransition="{x:Bind utilities:Transitions.ScalarTransition}"
+                        Scale="{x:Bind controls:Status.GetFacouriteIconScale(ViewModel.IsFavourited), Mode=OneWay}"
+                        CenterPoint="{x:Bind controls:Status.FavouriteIconCenterPoint}"
+                        ScaleTransition="{x:Bind utilities:Transitions.Vector3Transition}"/>
                 </Grid>
             </Button>
             <Button

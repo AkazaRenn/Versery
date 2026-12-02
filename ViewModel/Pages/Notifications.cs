@@ -9,7 +9,7 @@ public sealed partial class Notifications: PaginatedViewModelCollection<Notifica
     }
 
     protected override Model.Entities.Notification[] GetFromDatabase(uint count, string? afterId = null) {
-        return client.GetNotificationFromDatabase(count, afterId);
+        return client.GetNotification(count, afterId);
     }
 
     protected override async Task<Model.Entities.Notification[]> GetFromServer(uint count, string? afterId = null) {

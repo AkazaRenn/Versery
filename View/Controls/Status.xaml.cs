@@ -140,6 +140,8 @@ internal sealed partial class Status: Grid {
     private bool LoadQuote(ViewModel.Controls.Status? quote) => ShowQuote && quote is not null;
     internal static Thickness ReactButtonPadding => new(4, 4, 4, 4);
     internal static double ReactButtonFontSize => 16;
+    internal static Vector3 GetFacouriteIconScale(bool isFavourited) => isFavourited ? Vector3.One : Vector3.Zero;
+    internal static Vector3 FavouriteIconCenterPoint => new(8, 8, 0);
     internal static Icon GetReblogIcon(bool canBeReblogged) => canBeReblogged ? Icon.ArrowRepeatAll : Icon.ArrowRepeatAllOff;
     internal static IconVariant GetFavouriteIconVariant(bool favourited) => favourited ? IconVariant.Color : IconVariant.Regular;
 

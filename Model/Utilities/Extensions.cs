@@ -8,7 +8,7 @@ namespace Model.Utilities;
 
 public static class Extensions {
     extension(Status serverStatus) {
-        private IEnumerable<Status> Flattened {
+        public IEnumerable<Status> Flattened {
             get {
                 yield return serverStatus;
                 if (serverStatus.Reblog is not null) {

@@ -46,12 +46,12 @@ public sealed partial class Client {
             _ => throw new ArgumentException("Invalid timeline type", nameof(type)),
         };
 
-        return database.AddTimeline(serverStatuses, afterId);
+        return AddTimeline(serverStatuses, afterId);
     }
 
     public async Task<Entities.Notification[]> GetNotificationFromServer(uint count, string? afterId = null) {
         var serverNotifications = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId);
-        return database.AddNotification(serverNotifications, afterId);
+        return AddNotification(serverNotifications, afterId);
     }
 
     public async Task PostStatus(TextStatus textStatus) {
@@ -59,11 +59,13 @@ public sealed partial class Client {
     }
 
     public async Task<Status> FavouriteStatus(string id, bool state) {
-        return state ? await server.Status.PostStatusFavourite(id) : await server.Status.PostStatusUnfavourite(id);
+        var status = state ? await server.Status.PostStatusFavourite(id) : await server.Status.PostStatusUnfavourite(id);
+        return AddStatus(status);
     }
 
     public async Task<Status> ReblogStatus(string id, bool state) {
-        return state ? await server.Status.PostStatusReblog(id) : await server.Status.PostStatusUnreblog(id);
+        var status = state ? await server.Status.PostStatusReblog(id) : await server.Status.PostStatusUnreblog(id);
+        return AddStatus(status);
     }
 
     private sealed class Server {
