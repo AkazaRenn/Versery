@@ -24,10 +24,16 @@ License: AGPLv3
 Source: https://akkoma.dev/AkkomaGang/akkoma-fe \
 License: AGPLv3
 
+## CommunityToolkit Labs for Windows
+Source: https://github.com/CommunityToolkit/Labs-Windows \
+License: MIT
+
 # Licenses
 ## MIT
 ```
 Copyright (c) 2017-2026 Guillaume Lacasa
+Copyright (c) 2025 abraham
+Copyright (c) .NET Foundation and Contributors.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
