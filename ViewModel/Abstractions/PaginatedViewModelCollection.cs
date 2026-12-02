@@ -24,7 +24,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     protected abstract Entity[] GetFromDatabase(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract Task<Entity[]> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
-    protected abstract ViewModel CreateViewModel(Entity entity);
+    protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Model.Services.Get<Client>();
 
     private bool CanLoad => client.SignedIn && !IsLoading;
@@ -52,7 +52,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         }
         ViewModels[index].DownloadMedia();
         if ((index == ViewModels.Count - 1) && HasMoreEntitiesToLoad) {
-            await LoadMoreItems(index + 1, ViewModels[index].PaginateId);
+            await LoadMoreItems(ViewModels.Count, ViewModels[index].PaginateId);
         }
     }
 
@@ -63,9 +63,10 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         IsLoading = true;
         var hasMoreEntitiesToLoad = HasMoreEntitiesToLoad;
+        int currentVersion = Version;
 
         try {
-            var entities = await Task.Run(async () => {
+            var viewModels = await Task.Run(async () => {
                 Entity[] entities;
                 if (ViewModels.Count == 0) {
                     entities = GetFromDatabase(itemsCountPerLoad, afterId);
@@ -80,78 +81,66 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
                         entities = GetFromDatabase(itemsCountPerLoad, afterId);
                     }
                 }
-                return entities;
+                var viewModels = new ViewModel[entities.Length];
+                for (int i = 0; i < entities.Length; i++) {
+                    viewModels[i] = CreateViewModel(entities[i], currentVersion);
+                }
+                return viewModels;
             });
 
-            hasMoreEntitiesToLoad = entities.Length >= itemsCountPerLoad;
-
-            if (entities.Length == 0) {
+            hasMoreEntitiesToLoad = viewModels.Length >= itemsCountPerLoad;
+            if (viewModels.Length == 0) {
                 return;
             }
 
-            int currentVersion = Version;
-            var viewModels = await Task.Run(() => {
-                var result = new ViewModel[entities.Length];
-                for (int i = 0; i < entities.Length; i++) {
-                    result[i] = CreateViewModel(entities[i]);
-                }
-                return result;
-            });
+            // Reduce the size of the collection to match the new items
+            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
+                ViewModels.RemoveAt(i);
+            }
 
-            // No overlapping, add all to the beginning
-            if (ViewModels.Count == startingIndex) {
+            int overlappingStartingIndex;
+            if (startingIndex == ViewModels.Count) {
+                overlappingStartingIndex = -1;
+            } else {
+                overlappingStartingIndex = Array.FindIndex(viewModels, x => x.Id == ViewModels[startingIndex].Id);
+            }
+            if (overlappingStartingIndex < 0) {
+                overlappingStartingIndex = viewModels.Length;
                 if (startingIndex == 0) {
                     ViewModels.Clear();
-                } else {
-                    for (int i = ViewModels.Count - 1; i >= startingIndex; i--) {
-                        ViewModels.RemoveAt(i);
-                    }
                 }
-                for (int i = 0; i < viewModels.Length; i++) {
-                    ViewModels.Insert(i + startingIndex, viewModels[i]);
-                    viewModels[i].Update(currentVersion);
-                }
-                return;
             }
 
-            {
-                // Reduce the size of the collection to match the new items
-                for (int i = ViewModels.Count - 1; i >= entities.Length + startingIndex; i--) {
-                    ViewModels.RemoveAt(i);
-                }
+            // Add new items to the beginning
+            for (int i = 0; i < overlappingStartingIndex; i++) {
+                int targetIndex = i + startingIndex;
+                ViewModels.Insert(i + startingIndex, viewModels[i]);
+                ViewModels[targetIndex].Update(currentVersion);
+            }
 
-                // Add new items to the beginning
-                int overlappingStartingIndex = Array.FindIndex(entities, x => x.Id == ViewModels[startingIndex].Id);
-                for (int i = 0; i < overlappingStartingIndex; i++) {
-                    int targetIndex = i + startingIndex;
-                    ViewModels.Insert(targetIndex, viewModels[i]);
+            // Update existing items and remove any that is no longer present
+            for (int i = overlappingStartingIndex; i < viewModels.Length;) {
+                int targetIndex = i + startingIndex;
+                // Getting extra item from sever response
+                // Rare case, just remove all of the rest and re-add
+                if (targetIndex >= ViewModels.Count) {
+                    for (int j = i; j < viewModels.Length; j++) {
+                        ViewModels.Add(viewModels[j]);
+                        viewModels[j].Update(currentVersion);
+                    }
+                    break;
+                }
+                if (viewModels[i].Id == ViewModels[targetIndex].Id) {
                     ViewModels[targetIndex].Update(currentVersion);
+                    i++;
+                } else {
+                    ViewModels.RemoveAt(targetIndex);
                 }
+            }
 
-                // Update existing items and remove any that is no longer present
-                for (int i = overlappingStartingIndex; i < entities.Length;) {
-                    int targetIndex = i + startingIndex;
-                    // Getting extra item from sever response
-                    // Rare case, just remove all of the rest and re-add
-                    if (targetIndex >= ViewModels.Count) {
-                        for (int j = i; j < entities.Length; j++) {
-                            ViewModels.Add(viewModels[j]);
-                            viewModels[j].Update(currentVersion);
-                        }
-                        break;
-                    }
-                    if (entities[i].Id == ViewModels[targetIndex].Id) {
-                        ViewModels[targetIndex].Update(currentVersion);
-                        i++;
-                    } else {
-                        ViewModels.RemoveAt(targetIndex);
-                    }
-                }
-
-                // Clear the rest of the items
-                for (int i = ViewModels.Count - 1; i >= entities.Length + startingIndex; i--) {
-                    ViewModels.RemoveAt(i);
-                }
+            // Clear the rest of the items
+            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
+                ViewModels.RemoveAt(i);
             }
         } finally {
             IsLoading = false;

@@ -98,7 +98,7 @@
 
         <components:MediaGrid
             x:Name="MediaGrid"
-            x:Load="{x:Bind controls:Status.LoadMedia(ViewModel.Media), Mode=OneWay, FallbackValue=False}"
+            x:Load="{x:Bind utilities:Converters.IsGreaterThan(ViewModel.Media.Count, 0), Mode=OneWay, FallbackValue=False}"
             CornerRadius="{StaticResource ControlCornerRadius}"
             ColumnSpacing="2"
             RowSpacing="2"
@@ -108,9 +108,9 @@
                 <DataTemplate x:DataType="vm.shared:MediaPreview">
                     <components:MediaPreview
                         UriSource="{x:Bind Uri, Mode=OneWay}"
-                        Aspect="{x:Bind Aspect}"
+                        Aspect="{x:Bind Aspect, Mode=OneWay}"
                         Description="{x:Bind Description, Mode=OneWay}"
-                        Blurhash="{x:Bind Blurhash}"/>
+                        Blurhash="{x:Bind Blurhash, Mode=OneWay}"/>
                 </DataTemplate>
             </components:MediaGrid.ItemTemplate>
         </components:MediaGrid>

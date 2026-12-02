@@ -5,8 +5,8 @@ using ViewModel.Controls;
 namespace ViewModel.Pages;
 
 public sealed partial class Home: PaginatedViewModelCollection<Timeline, Model.Entities.Timeline> {
-    protected override Timeline CreateViewModel(Model.Entities.Timeline entity) {
-        return new(entity);
+    protected override Timeline CreateViewModel(Model.Entities.Timeline entity, int version) {
+        return new(entity, version);
     }
 
     protected override Model.Entities.Timeline[] GetFromDatabase(uint count, string? afterId = null) {

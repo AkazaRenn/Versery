@@ -1,4 +1,5 @@
 using Blurhash;
+using DependencyPropertyGenerator;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
@@ -8,6 +9,7 @@ using View.Extensions;
 
 namespace View.Controls.Components;
 
+[DependencyProperty<string>("Description")]
 internal sealed partial class MediaPreview: ImageButton {
     public Uri? UriSource {
         get => BitmapImage.UriSource;
@@ -23,9 +25,8 @@ internal sealed partial class MediaPreview: ImageButton {
             }
         }
     } = 1;
-    public string? Description {
-        get => Tooltip;
-        set => Tooltip = string.IsNullOrWhiteSpace(value) ? null : value;
+    partial void OnDescriptionChanged(string? newValue) {
+        Tooltip = string.IsNullOrWhiteSpace(newValue) ? null : newValue;
     }
     public string? Blurhash {
         get;
@@ -57,7 +58,8 @@ internal sealed partial class MediaPreview: ImageButton {
 
     internal static readonly SolidColorBrush DefaultBlur = Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] as SolidColorBrush ?? new(Colors.LightGray);
     private async Task UpdateBlur() {
-        if (String.IsNullOrWhiteSpace(Blurhash) ||
+        var blurhash = Blurhash;
+        if (String.IsNullOrWhiteSpace(blurhash) ||
             (Aspect <= 0)) {
             Blur.Fill = DefaultBlur;
         } else {
@@ -65,7 +67,7 @@ internal sealed partial class MediaPreview: ImageButton {
             int height = 32;
             var pixels = await Task.Run(() => {
                 var decoded = new Pixel[width, height];
-                Core.Decode(Blurhash, decoded);
+                Core.Decode(blurhash, decoded);
                 var buffer = new byte[width * height * 4];
                 for (var y = 0; y < height; y++) {
                     for (var x = 0; x < width; x++) {
@@ -80,6 +82,9 @@ internal sealed partial class MediaPreview: ImageButton {
                 return buffer;
             });
 
+            if (Blurhash != blurhash) {
+                return;
+            }
             var bitmap = new WriteableBitmap(width, height);
             using (var stream = bitmap.PixelBuffer.AsStream()) {
                 stream.Write(pixels);

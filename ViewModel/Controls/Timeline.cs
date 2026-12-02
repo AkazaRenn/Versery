@@ -7,16 +7,19 @@ public sealed partial class Timeline: PaginatedViewModel {
     public Account? Reblogger { get; } = null;
     public Status Content { get; }
 
-    internal Timeline(Model.Entities.Timeline timeline) : base(timeline.Id) {
-        Content = Status.Create(timeline.Reblog ?? Id);
+    internal Timeline(Model.Entities.Timeline timeline, int version) : base(timeline.Id) {
+        Content = Status.Create(timeline.Reblog ?? Id, version);
         if (timeline.Reblogger is not null) {
-            Reblogger = Account.Create(timeline.Reblogger);
+            Reblogger = Account.Create(timeline.Reblogger, version);
         }
     }
 
     public override void Update(int version) {
         Content.Update(version);
         Reblogger?.Update(version);
+        if (Realized) {
+            DownloadMedia();
+        }
     }
 
     public override void DownloadMedia() {

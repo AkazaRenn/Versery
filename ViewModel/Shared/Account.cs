@@ -1,46 +1,47 @@
 ﻿
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using Model;
 using Model.Access;
 using ViewModel.Abstractions;
 using ViewModel.Extensions;
-using ViewModel.Interfaces;
 
 namespace ViewModel.Shared;
 
-public sealed partial class Account: CachedViewModel<Account>, ICachedViewModel<Account> {
-    private static readonly Client client = Model.Services.Get<Client>();
-    private int version = 0;
-
+public sealed partial class Account: CachedViewModel<Account, Model.Entities.Account>, ICachedViewModel<Account, Model.Entities.Account> {
     public string AccountName { get; }
-    public Html DisplayName { get; } = new();
 
-    public Uri? AvatarRemote { get; }
+    [ObservableProperty]
+    public partial Html? DisplayName { get; private set; } = null;
+    [ObservableProperty]
+    public partial Uri? AvatarRemote { get; private set; } = null;
     [ObservableProperty]
     public partial Uri? Avatar { get; private set; } = null;
-    internal async void DownloadAvatar() {
-        if ((Avatar == null) && (AvatarRemote is not null)) {
-            Avatar = await Cache.Get(AvatarRemote);
-        }
-    }
 
-    private Account(string id) : base(id) {
-        var account = client.GetAccount(id)!;
+    private Account(Model.Entities.Account account, int version) : base(account, version) {
         AccountName = $"@{account.Acct}";
-        DisplayName.RawText = account.DisplayName;
-        foreach (var emoji in account.Emojis) {
-            DisplayName.Emojis.Add(emoji.Shortcode, Cache.Get(emoji.Url));
-        }
-        AvatarRemote = account.Avatar;
     }
 
-    static Account ICachedViewModel<Account>.New(string id) => new(id);
-
-    internal void Update(int version) {
-        if (this.version == version) {
-            return;
+    protected override void Apply(Model.Entities.Account account, int version) {
+        if (DisplayName?.RawText != account.DisplayName) {
+            DisplayName = new(account.DisplayName, account.Emojis.Dictionary);
         }
-
-        this.version = version;
+        if (AvatarRemote != account.Avatar) {
+            AvatarRemote = account.Avatar;
+            Avatar = null;
+        }
     }
+
+    internal async void DownloadAvatar() {
+        var remote = AvatarRemote;
+        if (Avatar is null && remote is not null) {
+            var avatar = await Cache.Get(remote);
+            if (AvatarRemote == remote) {
+                Avatar = avatar;
+            }
+        }
+    }
+
+    static Account ICachedViewModel<Account, Model.Entities.Account>.New(Model.Entities.Account account, int version) => new(account, version);
+    public static Model.Entities.Account GetEntity(string id) => client.GetAccount(id) ?? throw new InvalidOperationException($"Account {id} was not found.");
 }

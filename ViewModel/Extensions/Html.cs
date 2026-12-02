@@ -1,38 +1,20 @@
 ﻿using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.Text;
 
 namespace ViewModel.Extensions;
 
-public sealed class Html {
-    public string RawText {
-        get;
-        set {
-            if (field != value) {
-                field = value;
-                UpdateTokens();
-            }
-        }
-    } = string.Empty;
-    public ContentToken ContentToken { get; private set; } = new([]);
-    public Dictionary<string, Task<Uri?>> Emojis { get; set; } = [];
-    public bool IsPlainText { get; init; } = false;
-
-    private void UpdateTokens() {
-        if (String.IsNullOrEmpty(RawText)) {
-            if (ContentToken.Paragraphs.Count > 0) {
-                ContentToken = new([]);
-            }
-            return;
-        }
-
-        ContentToken = TokenizeHtml(RawText, IsPlainText);
-    }
+public sealed class Html(string rawText, IReadOnlyDictionary<string, Task<Uri?>> emojis, bool isPlainText = false) {
+    public string RawText { get; } = rawText;
+    public ContentToken ContentToken { get; } = string.IsNullOrEmpty(rawText) ? new([]) : TokenizeHtml(rawText, isPlainText);
+    public IReadOnlyDictionary<string, Task<Uri?>> Emojis { get; } = new ReadOnlyDictionary<string, Task<Uri?>>(new Dictionary<string, Task<Uri?>>(emojis));
 
     private static ContentToken TokenizeHtml(string rawText, bool isPlainText) {
         if (isPlainText) {
             return new ContentToken([
-                new ParagraphToken(TokenizeTextWithEmoji(rawText)),
+                new ParagraphToken([.. TokenizeTextWithEmoji(rawText)]),
             ]);
         }
 
@@ -41,7 +23,7 @@ public sealed class Html {
 
         if (document.Body == null || document.Body.ChildNodes.Length == 0) {
             return new ContentToken([
-                new ParagraphToken(TokenizeTextWithEmoji(rawText)),
+                new ParagraphToken([.. TokenizeTextWithEmoji(rawText)]),
             ]);
         }
 
@@ -65,7 +47,7 @@ public sealed class Html {
 
         FlushCurrentParagraph();
 
-        return new ContentToken(paragraphs);
+        return new ContentToken([.. paragraphs]);
 
         void FlushCurrentParagraph() {
             if (currentParagraphInlines.Any(inline =>
@@ -90,7 +72,7 @@ public sealed class Html {
             "br" => new ParagraphToken([
                 new LineBreakToken(),
             ]),
-            _ => new ParagraphToken(TokenizeInlineChildren(element)),
+            _ => new ParagraphToken([.. TokenizeInlineChildren(element)]),
         };
     }
 
@@ -117,17 +99,17 @@ public sealed class Html {
             switch (element.TagName.ToLower()) {
             case "b":
             case "strong":
-                return [new BoldToken(TokenizeInlineChildren(element))];
+                return [new BoldToken([.. TokenizeInlineChildren(element)])];
             case "i":
             case "em":
-                return [new ItalicToken(TokenizeInlineChildren(element))];
+                return [new ItalicToken([.. TokenizeInlineChildren(element)])];
             case "a":
                 var href = element.GetAttribute("href");
                 if (string.IsNullOrEmpty(href)) {
                     return TokenizeInlineChildren(element);
                 }
 
-                return [new HyperlinkToken(href, TokenizeInlineChildren(element))];
+                return [new HyperlinkToken(href, [.. TokenizeInlineChildren(element)])];
             case "br":
                 return [new LineBreakToken()];
             default:
@@ -204,9 +186,9 @@ public abstract record InlineToken;
 public sealed record TextToken(string Text): InlineToken;
 public sealed record EmojiToken(string Shortcode): InlineToken;
 public sealed record LineBreakToken: InlineToken;
-public sealed record BoldToken(List<InlineToken> Children): InlineToken;
-public sealed record ItalicToken(List<InlineToken> Children): InlineToken;
-public sealed record HyperlinkToken(string Href, List<InlineToken> Children): InlineToken;
+public sealed record BoldToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record ItalicToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record HyperlinkToken(string Href, ImmutableArray<InlineToken> Children): InlineToken;
 
-public sealed record ParagraphToken(List<InlineToken> Inlines);
-public sealed record ContentToken(List<ParagraphToken> Paragraphs);
+public sealed record ParagraphToken(ImmutableArray<InlineToken> Inlines);
+public sealed record ContentToken(ImmutableArray<ParagraphToken> Paragraphs);

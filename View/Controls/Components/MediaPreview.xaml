@@ -12,7 +12,7 @@
         Fill="{x:Bind components:MediaPreview.DefaultBlur}"/>
     <Border
         x:Name="DescriptionIcon"
-        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrWhiteSpace(Description)}"
+        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrWhiteSpace(Description), Mode=OneWay, FallbackValue=False}"
         HorizontalAlignment="Right"
         VerticalAlignment="Bottom"
         BorderBrush="{ThemeResource ButtonBorderBrush}"

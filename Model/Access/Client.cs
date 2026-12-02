@@ -122,7 +122,7 @@ public sealed class Client {
         return state ? await server.Status.PostStatusReblog(id) : await server.Status.PostStatusUnreblog(id);
     }
 
-    public Account? GetAccount(string id) {
+    public Entities.Account? GetAccount(string id) {
         return database.GetAccount(id);
     }
 

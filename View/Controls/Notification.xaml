@@ -45,6 +45,9 @@
                         <components:ImageButton.ImageSource>
                             <BitmapImage UriSource="{x:Bind Avatar, Mode=OneWay}" />
                         </components:ImageButton.ImageSource>
+                        <ToolTipService.ToolTip>
+                            <RichTextBlock extensions:RichTextBlock.Html="{x:Bind DisplayName, Mode=OneWay}"/>
+                        </ToolTipService.ToolTip>
                     </components:ImageButton>
                 </DataTemplate>
             </ListView.ItemTemplate>
@@ -103,7 +106,7 @@
 
     <RichTextBlock
         x:Name="SupplementalContentRichTextBlock"
-        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Group.SupplementalContent), Mode=OneWay}"
+        x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Group.SupplementalContent), Mode=OneWay, FallbackValue=False}"
         Foreground="{ThemeResource TextFillColorTertiaryBrush}"
         TextWrapping="WrapWholeWords"
         TextTrimming="WordEllipsis"

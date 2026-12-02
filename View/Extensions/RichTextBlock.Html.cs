@@ -21,7 +21,7 @@ public static partial class RichTextBlock {
         }
     }
 
-    private static void RenderRichContent(Microsoft.UI.Xaml.Controls.RichTextBlock richTextBlock, ContentToken content, Dictionary<string, Task<Uri?>> emojis) {
+    private static void RenderRichContent(Microsoft.UI.Xaml.Controls.RichTextBlock richTextBlock, ContentToken content, IReadOnlyDictionary<string, Task<Uri?>> emojis) {
         var blocks = richTextBlock.Blocks;
 
         foreach (var paragraphToken in content.Paragraphs) {
@@ -38,7 +38,7 @@ public static partial class RichTextBlock {
         }
     }
 
-    private static IEnumerable<Inline> RenderParagraph(ParagraphToken paragraphToken, Dictionary<string, Task<Uri?>> emojis, double fontSize) {
+    private static IEnumerable<Inline> RenderParagraph(ParagraphToken paragraphToken, IReadOnlyDictionary<string, Task<Uri?>> emojis, double fontSize) {
         foreach (var inlineToken in paragraphToken.Inlines) {
             var inline = RenderInline(inlineToken, emojis, fontSize);
             if (inline != null) {
@@ -47,7 +47,7 @@ public static partial class RichTextBlock {
         }
     }
 
-    private static Inline? RenderInline(InlineToken token, Dictionary<string, Task<Uri?>> emojis, double fontSize) {
+    private static Inline? RenderInline(InlineToken token, IReadOnlyDictionary<string, Task<Uri?>> emojis, double fontSize) {
         return token switch {
             TextToken text => new Run { Text = text.Text },
             EmojiToken emoji => CreateEmoji(emoji.Shortcode, emojis, fontSize),
@@ -61,7 +61,7 @@ public static partial class RichTextBlock {
         };
     }
 
-    private static Span RenderInlineChildren(Span span, IReadOnlyCollection<InlineToken> tokens, Dictionary<string, Task<Uri?>> emojis, double fontSize) {
+    private static Span RenderInlineChildren(Span span, IReadOnlyCollection<InlineToken> tokens, IReadOnlyDictionary<string, Task<Uri?>> emojis, double fontSize) {
         foreach (var token in tokens) {
             var inline = RenderInline(token, emojis, fontSize);
             if (inline != null) {
@@ -77,7 +77,7 @@ public static partial class RichTextBlock {
         control.Source = downloaded;
     }
 
-    private static Inline CreateEmoji(string shortCode, Dictionary<string, Task<Uri?>> emojis, double fontSize) {
+    private static Inline CreateEmoji(string shortCode, IReadOnlyDictionary<string, Task<Uri?>> emojis, double fontSize) {
         if (emojis.TryGetValue(shortCode, out var sourceTask)) {
             var emojiControl = new Emoji {
                 Width = fontSize,

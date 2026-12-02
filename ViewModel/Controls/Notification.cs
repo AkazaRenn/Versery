@@ -4,18 +4,18 @@ using ViewModel.Shared;
 namespace ViewModel.Controls;
 
 public sealed partial class Notification: PaginatedViewModel {
-    public override string PaginateId { get; }
-
+    public override string PaginateId => Group.PageMinId ?? Id;
     public NotificationGroup Group { get; }
 
-    internal Notification(Model.Entities.Notification notification) : base(notification.Id) {
-        Group = NotificationGroup.Create(notification.GroupKey);
-        PaginateId = notification.PageMinId ?? Id;
+    internal Notification(Model.Entities.Notification notification, int version) : base(notification.Id) {
+        Group = NotificationGroup.Create(notification.GroupKey, version);
     }
 
     public override void Update(int version) {
-        //throw new NotImplementedException();
         Group.Update(version);
+        if (Realized) {
+            DownloadMedia();
+        }
     }
 
     public override void DownloadMedia() {
