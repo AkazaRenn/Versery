@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Model;
-using Model.Access;
+using Model.Utilities;
 using System.Collections.ObjectModel;
 using ViewModel.Abstractions;
 using ViewModel.Extensions;

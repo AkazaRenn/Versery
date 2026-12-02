@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Model.Access;
+using Model;
 using Model.Interfaces;
 using Model.Utilities;
 
@@ -13,7 +13,7 @@ public interface ICachedViewModel<TSelf, TEntity>
 
 public abstract class CachedViewModel<TSelf, TEntity>(TEntity entity, int version): ObservableObject
     where TSelf : CachedViewModel<TSelf, TEntity>, ICachedViewModel<TSelf, TEntity>
-    where TEntity: IDatabaseEntity {
+    where TEntity : IDatabaseEntity {
     protected abstract void Apply(TEntity entity, int version);
 
     protected virtual void UpdateNestedCachedViewModels(int version) { }

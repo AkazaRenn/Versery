@@ -1,22 +1,35 @@
 ﻿using Model.DataPersistence;
-using Model.Server;
 using Model.Server.Entities;
+using Model.Utilities;
+using Refit;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace Model.Access;
+namespace Model.Server;
 
-public sealed partial class Authentication(string instance) {
+public sealed partial class Authentication {
     private const string scopes = "read write push";
     private const string redirectUri = "urn:ietf:wg:oauth:2.0:oob";
     private static readonly Regex oAuthRegex = OAuthRegex();
 
-    private readonly AuthenticationClient authenticationClient = new(instance);
-    private readonly Client client = Services.Get<Client>();
+    private readonly string instance;
+    private readonly IAppsApi apps;
+    private readonly IOauthApi oAuth;
+    private readonly Model.Client client = Services.Get<Model.Client>();
+
+    public Authentication(string instance) {
+        this.instance = instance;
+        var httpClient = new HttpClient() {
+            BaseAddress = new Uri($"https://{instance}"),
+        };
+        var refitSettings = Services.Get<RefitSettings>();
+        apps = RestService.ForGenerated<IAppsApi>(httpClient, refitSettings);
+        oAuth = RestService.ForGenerated<IOauthApi>(httpClient, refitSettings);
+    }
 
     public async Task<string> OAuthUrl() {
         var appRegistration = await GetOrCreateAppRegistration();
-        return BuildOAuthUrl(authenticationClient.Instance, appRegistration);
+        return BuildOAuthUrl(instance, appRegistration);
     }
 
     public async Task CheckSignInUrl(string url) {
@@ -25,7 +38,7 @@ public sealed partial class Authentication(string instance) {
             var code = match.Groups[1].Value;
             var appRegistration = GetStoredAppRegistration() ?? throw new InvalidOperationException("The app must be registered before you can connect");
 
-            var auth = await authenticationClient.OAuth.PostOauthToken(new PostOauthTokenRequest(
+            var auth = await oAuth.PostOauthToken(new PostOauthTokenRequest(
                 clientId: appRegistration.ClientId,
                 clientSecret: appRegistration.ClientSecret,
                 code: code,
@@ -53,7 +66,7 @@ public sealed partial class Authentication(string instance) {
             return storedAppRegistration;
         }
 
-        var newAppRegistration = await authenticationClient.Apps.CreateApp(new CreateAppRequest(
+        var newAppRegistration = await apps.CreateApp(new CreateAppRequest(
             clientName: Constants.AppName,
             redirectUris: [new Uri(redirectUri)],
             scopes: scopes,

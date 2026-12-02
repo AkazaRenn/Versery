@@ -1,7 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using Model;
-using Model.Access;
+using Model.DataPersistence;
+using Model.Utilities;
 
 namespace ViewModel;
 

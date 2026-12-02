@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Model.Access;
+using Model.DataPersistence;
 
 namespace ViewModel.Shared;
 

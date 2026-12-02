@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Model.DataPersistence;
 using Model.Server.Entities;
+using Model.Utilities;
 using Refit;
 
 namespace Model;
@@ -12,7 +13,7 @@ public class Services {
             client.DefaultRequestHeaders.UserAgent.ParseAdd($"{Constants.AppName}/{Constants.AppVersionString} (+{Constants.ProjectLink})");
             return client;
         });
-        services.AddSingleton<Access.Client>();
+        services.AddSingleton<Client>();
         services.AddSingleton<ApplicationStates>();
         services.AddSingleton<RefitSettings>(sp => {
             return new() {

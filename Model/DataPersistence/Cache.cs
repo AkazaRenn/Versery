@@ -1,7 +1,8 @@
-﻿using System.Collections.Concurrent;
+﻿using Model.Utilities;
+using System.Collections.Concurrent;
 using Windows.Storage;
 
-namespace Model.Access;
+namespace Model.DataPersistence;
 
 public sealed class Cache {
     private static readonly StorageFolder cacheFolder = ApplicationData.Current.TemporaryFolder;

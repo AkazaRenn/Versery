@@ -2,7 +2,7 @@
 using Windows.ApplicationModel;
 using Windows.System.UserProfile;
 
-namespace Model;
+namespace Model.Utilities;
 
 public static class Constants {
     public static readonly string PackageName = Package.Current.Id.FamilyName;

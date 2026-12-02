@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Model.Access;
+using Model.DataPersistence;
 
 namespace ViewModel.Shared;
 

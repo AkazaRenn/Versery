@@ -1,4 +1,4 @@
-﻿namespace Model;
+﻿namespace Model.Utilities;
 
 public static class Messages {
     public record SignInRequested();

@@ -1,20 +1,12 @@
-﻿using Model.Access;
+﻿using Model.DataPersistence;
 using Model.Server.Entities;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Model;
+namespace Model.Utilities;
 
 public static class Extensions {
-    extension(Server.Client client) {
-        internal async Task<string> GetFullUserId() {
-            var account = await client.Accounts.GetAccountVerifyCredentials();
-            var instance = await client.Instance.GetInstanceV2();
-            return $"{account.Username}@{instance.Domain}";
-        }
-    }
-
     extension(Status serverStatus) {
         private IEnumerable<Status> Flattened {
             get {

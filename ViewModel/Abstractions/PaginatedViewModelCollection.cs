@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using Model;
-using Model.Access;
+using Model.Utilities;
 using System.Collections.ObjectModel;
 
 namespace ViewModel.Abstractions;

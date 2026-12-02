@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Model;
+using Model.Utilities;
 using System.Collections.ObjectModel;
 using ViewModel.Abstractions;
 using ViewModel.Controls;

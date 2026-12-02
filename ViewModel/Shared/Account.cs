@@ -1,8 +1,8 @@
 ﻿
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using Model;
-using Model.Access;
+using Model.DataPersistence;
+using Model.Utilities;
 using ViewModel.Abstractions;
 using ViewModel.Extensions;
 
