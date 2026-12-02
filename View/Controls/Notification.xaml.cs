@@ -64,7 +64,7 @@ internal sealed partial class Notification: StackPanel {
         NotificationType.Quoted_update => true,
         _ => false,
     };
-    internal static string GetInfoTextBlockText(NotificationType type) => type switch {
+    internal static string GetInfoTextBlockText(NotificationType type, string language) => type switch {
         NotificationType.Unknown => Strings.Resources.L("Controls_Notification_UnknownTextBlock/Text"),
         _ => String.Empty,
     };

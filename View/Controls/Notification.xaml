@@ -122,7 +122,7 @@
         Margin="48, 0, 0, 0">
         <TextBlock
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="{x:Bind controls:Notification.GetInfoTextBlockText(ViewModel.Group.Type), Mode=OneWay}"/>
+            Text="{x:Bind controls:Notification.GetInfoTextBlockText(ViewModel.Group.Type, Language), Mode=OneWay}"/>
     </Grid>
 
     <controls:Status
