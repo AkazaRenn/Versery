@@ -70,5 +70,22 @@
                 IconVariant="Filled"
                 FontSize="20"/>
         </Button>
+        <InfoBar
+            x:Name="InfoBar"
+            Grid.ColumnSpan="99"
+            Grid.RowSpan="99"
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Right"
+            Margin="8"
+            IsOpen="False"
+            Severity="Error"
+            Title="Unhandled exception">
+            <ScrollView MaxHeight="200">
+                <TextBlock
+                    x:Name="InfoBarMessage"
+                    IsTextSelectionEnabled="True"
+                    TextWrapping="Wrap"/>
+            </ScrollView>
+        </InfoBar>
     </Grid>
 </winex:WindowEx>

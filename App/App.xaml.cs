@@ -6,6 +6,7 @@ namespace App;
 
 public sealed partial class App: Application, View.Interfaces.IWindowHelper {
     private readonly List<Window> windows = [];
+    private MainWindow? mainWindow;
 
     public IHost Host { get; private set; }
 
@@ -23,8 +24,11 @@ public sealed partial class App: Application, View.Interfaces.IWindowHelper {
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
-        CreateWindow<MainWindow>().Activate();
+        mainWindow = CreateWindow<MainWindow>();
+        mainWindow.Activate();
         Notification.Initialize();
+        Current.UnhandledException += Application_UnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
     }
 
     public T CreateWindow<T>() where T : Window, new() {
@@ -41,5 +45,16 @@ public sealed partial class App: Application, View.Interfaces.IWindowHelper {
     public bool TryGetWindow(UIElement element, out Window? window) {
         window = windows.FirstOrDefault(w => w.Content.XamlRoot == element.XamlRoot);
         return window != null;
+    }
+
+    private void Application_UnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) {
+        mainWindow?.ShowInfoBar(e.Exception.ToString());
+        e.Handled = true;
+    }
+
+    private void CurrentDomain_UnhandledException(object sender, System.UnhandledExceptionEventArgs e) {
+        string details = e.ExceptionObject.ToString() ?? "Unknown exception";
+        System.Diagnostics.Trace.TraceError(details);
+        mainWindow?.DispatcherQueue.TryEnqueue(() => mainWindow.ShowInfoBar(details));
     }
 }

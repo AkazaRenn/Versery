@@ -172,4 +172,9 @@ public sealed partial class MainWindow: WindowEx, IGraphicsDeviceProvider {
             XamlRoot = Content.XamlRoot,
         }.ShowAsync();
     }
+
+    public async void ShowInfoBar(string content) {
+        InfoBarMessage.Text = content;
+        InfoBar.IsOpen = true;
+    }
 }
