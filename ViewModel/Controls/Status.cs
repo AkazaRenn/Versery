@@ -51,7 +51,8 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
 
     private Status(Model.Entities.Status status, int version) : base(status, version) {
         Poster = Account.Create(status.Account, version);
-        if (!string.IsNullOrWhiteSpace(status.Quote)) {
+        if ((!string.IsNullOrWhiteSpace(status.Quote)) &&
+            (status.Quote != Id)) {
             Quote = Create(status.Quote, version);
         }
         CreatedAt = status.CreatedAt;
@@ -106,7 +107,9 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
 
     protected override void UpdateNestedCachedViewModels(int version) {
         Poster.Update(version);
-        Quote?.Update(version);
+        if (Quote?.Id != Id) {
+            Quote?.Update(version);
+        }
     }
 
     internal void DownloadMedia() {
@@ -115,7 +118,9 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
         foreach (var media in Media) {
             media.Download();
         }
-        Quote?.DownloadMedia();
+        if (Quote?.Id != Id) {
+            Quote?.DownloadMedia();
+        }
     }
 
     static Status ICachedViewModel<Status, Model.Entities.Status>.New(Model.Entities.Status status, int version) => new(status, version);
