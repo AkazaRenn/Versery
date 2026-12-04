@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
-using Views.Extensions;
 using ViewModels.Extensions;
+using Views.Extensions;
 
 namespace Views.Controls.Components;
 

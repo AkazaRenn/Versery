@@ -2,10 +2,10 @@ using DependencyPropertyGenerator;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
+using ViewModels.Extensions;
 using Views.Controls.Components;
 using Views.Extensions.HtmlRendering;
 using Views.Extensions.HtmlRendering.TextElements;
-using ViewModels.Extensions;
 
 namespace Views.Extensions;
 

@@ -38,20 +38,25 @@ public sealed partial class Client {
         return [.. (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker)];
     }
 
-    public async Task<Entities.Timeline[]> GetTimelineFromServer(TimelineType type, uint count, string? afterId = null) {
-        var serverStatuses = type switch {
+    public async Task<Page<Entities.Timeline>> GetTimelineFromServer(TimelineType type, uint count, string? afterId = null) {
+        var response = type switch {
             TimelineType.Home => await server.Timelines.GetTimelineHome(limit: (int)count, max_id: afterId),
             TimelineType.Federated => await server.Timelines.GetTimelinePublic(limit: (int)count, local: false, max_id: afterId),
             TimelineType.Local => await server.Timelines.GetTimelinePublic(limit: (int)count, local: true, max_id: afterId),
             _ => throw new ArgumentException("Invalid timeline type", nameof(type)),
         };
 
-        return AddTimeline(serverStatuses, afterId);
+        var nextLink = Refit.GeneratedPaging.NextLink(response, "Link");
+        var timelines = AddTimeline(response.Content ?? [], afterId);
+        return new(timelines, nextLink is not null);
     }
 
-    public async Task<Entities.Notification[]> GetNotificationFromServer(uint count, string? afterId = null) {
-        var serverNotifications = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId);
-        return AddNotification(serverNotifications, afterId);
+    public async Task<Page<Entities.Notification>> GetNotificationFromServer(uint count, string? afterId = null) {
+        var response = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId);
+
+        var nextLink = Refit.GeneratedPaging.NextLink(response, "Link");
+        var notifications = response.Content is not null ? AddNotification(response.Content, afterId) : [];
+        return new(notifications, nextLink is not null);
     }
 
     public async Task PostStatus(TextStatus textStatus) {

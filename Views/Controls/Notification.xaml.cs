@@ -3,8 +3,8 @@ using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Views.Utilities;
 using ViewModels.Enumerations;
+using Views.Utilities;
 
 namespace Views.Controls;
 

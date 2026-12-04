@@ -85,7 +85,7 @@
 
         <controls:Status
             x:Name="QuoteStatus"
-            x:Load="{x:Bind LoadQuote(ViewModel.Quote), Mode=OneWay, FallbackValue=False}"
+            x:Load="{x:Bind controls:Status.GetLoadQuote(ViewModel.Quote, ShowQuote), Mode=OneWay, FallbackValue=False}"
             ViewModel="{x:Bind ViewModel.Quote, Mode=OneWay}"
             BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
             BorderThickness="0.5"
@@ -98,7 +98,7 @@
 
         <Grid
             x:Name="NestedQuoteBlock"
-            x:Load="{x:Bind LoadNestedQuoteBlock(ViewModel.Quote), Mode=OneWay, FallbackValue=False}"
+            x:Load="{x:Bind controls:Status.GetLoadNestedQuoteBlock(ViewModel.Quote, ShowQuote), Mode=OneWay, FallbackValue=False}"
             ColumnDefinitions="Auto, *"
             ColumnSpacing="8"
             BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
@@ -117,6 +117,7 @@
                 MaxLines="1"
                 TextTrimming="WordEllipsis"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                FontWeight="Bold"
                 extensions:RichTextBlock.Html="{x:Bind ViewModel.Quote.Poster.DisplayName, Mode=OneWay}"/>
         </Grid>
 

@@ -108,19 +108,19 @@ public sealed partial class Status: CachedViewModel<Status, Models.Entities.Stat
 
     protected override void UpdateNestedCachedViewModels(int version) {
         Poster.Update(version);
-        if (!object.ReferenceEquals(Quote, this)) {
+        if (Quote?.Version != version) {
             Quote?.Update(version);
         }
     }
 
-    internal void DownloadMedia() {
+    internal void DownloadMedia(bool downloadQuoteMedia = true) {
         Poster.DownloadAvatar();
         Card?.DownloadImage();
         foreach (var media in Media) {
             media.Download();
         }
-        if (!object.ReferenceEquals(Quote, this)) {
-            Quote?.DownloadMedia();
+        if (downloadQuoteMedia) {
+            Quote?.DownloadMedia(false);
         }
     }
 

@@ -8,6 +8,12 @@
   "multipleInterfaces": "ByTag",
   "useCancellationTokens": true,
   "optionalParameters": true,
+  "returnIApiResponse": false,
+  "responseTypeOverride": {
+    "getTimelineHome": "IApiResponse<ICollection<Status>>",
+    "getTimelinePublic": "IApiResponse<ICollection<Status>>",
+    "getNotificationsV2": "IApiResponse<GroupedNotificationsResults>"
+  },
   "generateJsonSerializerContext": true,
   "generateDefaultAdditionalProperties": false,
   "codeGeneratorSettings": {

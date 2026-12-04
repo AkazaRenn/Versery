@@ -49,7 +49,6 @@ internal sealed partial class RefreshListView: RefreshContainer {
 
         var deferral = args.GetDeferral();
         await LoadLatest();
-        ScrollToTop();
         deferral.Complete();
     }
 

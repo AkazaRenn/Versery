@@ -136,7 +136,7 @@
         PosterAccountFontSize="13"
         PostBodyFontSize="14"
         PostBodyLeftMargin="48"
-        ShowQuote="True"
+        ShowQuote="False"
         ReactButtons="True"
         ViewModel="{x:Bind ViewModel.Group.Status, Mode=OneWay}"/>
 </StackPanel>

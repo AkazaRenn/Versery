@@ -13,7 +13,7 @@ public abstract partial class PaginatedViewModelCollection: ObservableObject {
     [ObservableProperty]
     public partial bool IsLoading { get; protected set; } = false;
     [ObservableProperty]
-    public partial bool HasMoreEntitiesToLoad { get; protected set; } = true;
+    public partial bool MoreEntitiesToLoad { get; protected set; } = true;
 }
 
 
@@ -22,8 +22,8 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     where Entity : Models.Interfaces.IDatabaseEntity {
     public ObservableCollection<ViewModel> ViewModels { get; } = [];
 
-    protected abstract Entity[] GetFromDatabase(uint count = itemsCountPerLoad, string? afterId = null);
-    protected abstract Task<Entity[]> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
+    protected abstract Page<Entity> GetFromDatabase(uint count = itemsCountPerLoad, string? afterId = null);
+    protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Models.Services.Get<Client>();
 
@@ -46,12 +46,16 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     }
 
     public async Task OnItemRealized(int index, bool realized) {
+        if (index >= ViewModels.Count) {
+            return;
+        }
+
         ViewModels[index].Realized = realized;
         if (!realized) {
             return;
         }
         ViewModels[index].DownloadMedia();
-        if ((index == ViewModels.Count - 1) && HasMoreEntitiesToLoad) {
+        if ((index == ViewModels.Count - 1) && MoreEntitiesToLoad) {
             await LoadMoreItems(ViewModels.Count);
         }
     }
@@ -65,15 +69,11 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         int currentVersion = Version;
 
         try {
-            var viewModels = await LoadViewModels(startingIndex, currentVersion);
-            HasMoreEntitiesToLoad = viewModels.Length >= itemsCountPerLoad;
+            var viewModelsPage = await LoadViewModels(startingIndex, currentVersion);
+            MoreEntitiesToLoad = viewModelsPage.More;
+            var viewModels = viewModelsPage.Items;
             if (viewModels.Length == 0) {
                 return;
-            }
-
-            // Reduce the size of the collection to match the new items
-            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
-                ViewModels.RemoveAt(i);
             }
 
             int overlappingStartingIndex;
@@ -87,6 +87,11 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
                 if (startingIndex == 0) {
                     ViewModels.Clear();
                 }
+            }
+
+            // Reduce the size of the collection to match the new items
+            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
+                ViewModels.RemoveAt(i);
             }
 
             // Add new items to the beginning
@@ -125,25 +130,26 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         }
     }
 
-    private async Task<ViewModel[]> LoadViewModels(int startingIndex, int version) {
+    private async Task<Page<ViewModel>> LoadViewModels(int startingIndex, int version) {
         string? afterId = null;
 
         // Load in UI thread for bootstrap load
         if (ViewModels.Count == 0) {
-            var entities = GetFromDatabase(itemsCountPerLoad);
-            if (entities.Length > 0) {
-                return [.. entities.Select(x => CreateViewModel(x, version))];
+            var page = GetFromDatabase(itemsCountPerLoad);
+            if (page.Items.Length > 0) {
+                return new([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
             }
-        } else if (startingIndex < ViewModels.Count) {
+        } else if ((startingIndex > 0) &&
+            (startingIndex < ViewModels.Count)) {
             afterId = ViewModels[startingIndex].PaginateId;
         }
 
         return await Task.Run(async () => {
-            var entities = await GetFromServer(itemsCountPerLoad, afterId);
-            if ((entities.Length == 0) && (startingIndex > 0)) {
-                entities = GetFromDatabase(itemsCountPerLoad, afterId);
+            var page = await GetFromServer(itemsCountPerLoad, afterId);
+            if ((page.Items.Length == 0) && (startingIndex > 0)) {
+                page = GetFromDatabase(itemsCountPerLoad, afterId);
             }
-            return entities.Select(x => CreateViewModel(x, version)).ToArray();
+            return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
         });
     }
 }

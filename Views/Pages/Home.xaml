@@ -15,7 +15,7 @@
         ItemsSource="{x:Bind viewModel.ViewModels}"
         LoadLatest="{x:Bind viewModel.LoadLatestItems}"
         IsLoading="{x:Bind viewModel.IsLoading, Mode=OneWay}"
-        LoadMoreButtonVisibility="{x:Bind utilities:Converters.BoolToVisibility(viewModel.HasMoreEntitiesToLoad), Mode=OneWay}"
+        LoadMoreButtonVisibility="{x:Bind utilities:Converters.BoolToVisibility(viewModel.MoreEntitiesToLoad), Mode=OneWay}"
         OnItemRealized="RefreshListView_OnItemRealized">
         <components:RefreshListView.ItemTemplate>
             <DataTemplate x:DataType="vm.controls:Timeline">
