@@ -8,7 +8,7 @@ internal sealed partial class RefreshListView: RefreshContainer {
     public object ItemsSource { set => ListView.ItemsSource = value; }
     public DataTemplate ItemTemplate { set => ListView.ItemTemplate = value; }
     public Func<Task>? LoadLatest { get; set; } = null;
-    public event Action<int, bool>? OnItemRealized;
+    public event Action<int, bool, object?>? OnItemRealized;
     public bool IsLoading {
         get => !LoadMoreButton.IsEnabled;
         set => LoadMoreButton.IsEnabled = !value;
@@ -54,9 +54,9 @@ internal sealed partial class RefreshListView: RefreshContainer {
 
     private void ListView_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args) {
         if (args.InRecycleQueue) {
-            OnItemRealized?.Invoke(args.ItemIndex, false);
+            OnItemRealized?.Invoke(args.ItemIndex, false, args.Item);
         } else if (args.Phase == 0) {
-            OnItemRealized?.Invoke(args.ItemIndex, true);
+            OnItemRealized?.Invoke(args.ItemIndex, true, args.Item);
         }
     }
 

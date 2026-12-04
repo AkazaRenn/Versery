@@ -143,7 +143,7 @@
         <Button
             x:Name="CardButton"
             x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card), Mode=OneWay, FallbackValue=False}"
-            Height="96"
+            MaxHeight="96"
             HorizontalAlignment="Stretch"
             VerticalContentAlignment="Stretch"
             HorizontalContentAlignment="Stretch"
@@ -155,6 +155,7 @@
                 <Rectangle
                     x:Name="CardImageRectangle"
                     x:Load="{x:Bind utilities:Converters.IsNotNull(ViewModel.Card.ImageRemote), Mode=OneWay, FallbackValue=False}"
+                    Height="96"
                     Width="96">
                     <Rectangle.Fill>
                         <ImageBrush
@@ -169,11 +170,12 @@
                 </Rectangle>
                 <Grid
                     Grid.Column="1"
-                    MaxHeight="96"
                     VerticalAlignment="Center"
                     RowDefinitions="Auto, *, Auto"
                     Padding="8,4,8,4">
                     <TextBlock
+                        x:Name="CardTitleTextBlock"
+                        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrEmpty(ViewModel.Card.Title), Mode=OneWay, FallbackValue=False}"
                         Grid.Row="0"
                         FontSize="14"
                         FontWeight="SemiBold"
@@ -183,6 +185,8 @@
                         MaxLines="2"
                         Text="{x:Bind ViewModel.Card.Title, Mode=OneWay}"/>
                     <TextBlock
+                        x:Name="CardDescriptionTextBlock"
+                        x:Load="{x:Bind utilities:Converters.StringIsNotNullOrEmpty(ViewModel.Card.Description), Mode=OneWay, FallbackValue=False}"
                         Grid.Row="1"
                         Margin="0, 4, 0, 0"
                         FontSize="12"

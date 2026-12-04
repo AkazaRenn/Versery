@@ -9,7 +9,7 @@ public sealed partial class Notifications: PaginatedViewModelCollection<Notifica
         return new(entity, version);
     }
 
-    protected override Page<Models.Entities.Notification> GetFromDatabase(uint count, string? afterId = null) {
+    protected override Models.Entities.Notification[] GetFromDatabase(uint count, string? afterId = null) {
         return client.GetNotification(count, afterId);
     }
 

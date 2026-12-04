@@ -10,7 +10,7 @@ public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.
         return new(entity, version);
     }
 
-    protected override Page<Models.Entities.Timeline> GetFromDatabase(uint count, string? afterId = null) {
+    protected override Models.Entities.Timeline[] GetFromDatabase(uint count, string? afterId = null) {
         return client.GetTimeline(count, afterId);
     }
 

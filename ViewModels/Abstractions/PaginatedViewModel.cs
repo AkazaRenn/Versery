@@ -4,7 +4,15 @@ namespace ViewModels.Abstractions;
 
 public abstract class PaginatedViewModel(string id): ObservableObject {
     public string Id { get; } = id;
-    public bool Realized { get; set; } = false;
+    public bool Realized {
+        get;
+        set {
+            field = value;
+            if (value) {
+                DownloadMedia();
+            }
+        }
+    } = false;
 
     public virtual string PaginateId => Id;
     public abstract void DownloadMedia();
