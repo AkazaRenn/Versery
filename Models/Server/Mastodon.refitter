@@ -1,5 +1,5 @@
 {
-  "openApiPath": "../../Dependency/mastodon-openapi/dist/schema.json",
+  "openApiPath": "../../Dependencies/mastodon-openapi/dist/schema.json",
   "namespace": "Models.Server",
   "contractsNamespace": "Models.Server.Entities",
   "outputFolder": "./Generated",
