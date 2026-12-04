@@ -6,6 +6,7 @@ using System.Text.Json.Serialization.Metadata;
 using Windows.Storage;
 using ZoneTree;
 using ZoneTree.Comparers;
+using ZoneTree.Exceptions;
 using ZoneTree.Serializers;
 
 namespace Model.Database;
@@ -24,6 +25,17 @@ internal sealed class Store<T>: IDisposable
         this.accountId = accountId;
         this.name = name;
 
+        try {
+            tree = CreateTree(maxItemCount, typeInfo);
+        } catch (ExistingDatabaseVersionIsNotCompatibleException) {
+            Directory.Delete(DataDirectory, true);
+            tree = CreateTree(maxItemCount, typeInfo);
+        }
+
+        maintainer = tree.CreateMaintainer();
+    }
+
+    private IZoneTree<string, T> CreateTree(int maxItemCount, JsonTypeInfo<T> typeInfo) {
         var factory = new ZoneTreeFactory<string, T>()
             .SetDataDirectory(DataDirectory)
             .SetComparer(new IdComparer())
@@ -36,8 +48,7 @@ internal sealed class Store<T>: IDisposable
             factory = factory.SetMutableSegmentMaxItemCount(maxItemCount);
         }
 
-        tree = factory.OpenOrCreate();
-        maintainer = tree.CreateMaintainer();
+        return factory.OpenOrCreate();
     }
 
     public bool TryGet(string id, [NotNullWhen(true)] out T? value) {

@@ -10,10 +10,10 @@ namespace ViewModel.Controls;
 
 public sealed partial class Status: CachedViewModel<Status, Model.Entities.Status>, ICachedViewModel<Status, Model.Entities.Status> {
     public Account Poster { get; }
-    public Status? Quote { get; } = null;
-    public DateTimeOffset CreatedAt { get; } = DateTimeOffset.MinValue;
-    public Uri? Uri { get; } = null;
-    public bool IsReply { get; } = false;
+    public Status? Quote { get; }
+    public DateTimeOffset CreatedAt { get; }
+    public Uri? Uri { get; }
+    public bool IsReply { get; }
     public ObservableCollection<MediaPreview> Media { get; } = [];
 
     [ObservableProperty]
@@ -51,12 +51,13 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
 
     private Status(Model.Entities.Status status, int version) : base(status, version) {
         Poster = Account.Create(status.Account, version);
-        if ((!string.IsNullOrWhiteSpace(status.Quote)) &&
-            (status.Quote != Id)) {
+        if (!string.IsNullOrWhiteSpace(status.Quote)) {
             Quote = Create(status.Quote, version);
         }
         CreatedAt = status.CreatedAt;
-        Uri = Uri.TryCreate(status.Uri, UriKind.Absolute, out var uri) ? uri : null;
+        if (Uri.TryCreate(status.Uri, UriKind.Absolute, out var uri)) {
+            Uri = uri;
+        }
         IsReply = !string.IsNullOrWhiteSpace(status.InReplyToId);
         Collapsed = !string.IsNullOrEmpty(status.SpoilerText);
         MediaPreviewsHidden = status.Sensitive;
@@ -107,7 +108,7 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
 
     protected override void UpdateNestedCachedViewModels(int version) {
         Poster.Update(version);
-        if (Quote?.Id != Id) {
+        if (!object.ReferenceEquals(Quote, this)) {
             Quote?.Update(version);
         }
     }
@@ -118,7 +119,7 @@ public sealed partial class Status: CachedViewModel<Status, Model.Entities.Statu
         foreach (var media in Media) {
             media.Download();
         }
-        if (Quote?.Id != Id) {
+        if (!object.ReferenceEquals(Quote, this)) {
             Quote?.DownloadMedia();
         }
     }

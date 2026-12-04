@@ -1,12 +1,11 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Media3D;
 
 namespace View.Extensions.HtmlRendering.TextElements;
 
-internal sealed class MyInlineCode
-{
+internal sealed class MyInlineCode {
     public Inline TextElement { get; }
 
     public MyInlineCode(string text, HtmlThemes themes) {

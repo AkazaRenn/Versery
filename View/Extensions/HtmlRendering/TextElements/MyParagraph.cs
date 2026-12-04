@@ -3,14 +3,12 @@ using Microsoft.UI.Xaml.Documents;
 
 namespace View.Extensions.HtmlRendering.TextElements;
 
-internal sealed class MyParagraph
-{
+internal sealed class MyParagraph {
     private readonly Paragraph _paragraph = new();
 
     public TextElement TextElement => _paragraph;
 
-    public MyParagraph(HtmlThemes themes, int listDepth = 0, string? marker = null)
-    {
+    public MyParagraph(HtmlThemes themes, int listDepth = 0, string? marker = null) {
         _paragraph.Margin = new Thickness(
             themes.ListGutterWidth * listDepth,
             0,

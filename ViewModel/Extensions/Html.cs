@@ -228,18 +228,18 @@ public sealed class Html(string rawText, IReadOnlyDictionary<string, Task<Uri?>>
 }
 
 public abstract record InlineToken;
-public sealed record TextToken(string Text) : InlineToken;
-public sealed record EmojiToken(string Shortcode) : InlineToken;
-public sealed record LineBreakToken : InlineToken;
-public sealed record BoldToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record ItalicToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record UnderlineToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record StrikethroughToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record CodeToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record RubyToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record RubyTextToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record RubyFallbackToken(ImmutableArray<InlineToken> Children) : InlineToken;
-public sealed record HyperlinkToken(string Href, ImmutableArray<InlineToken> Children) : InlineToken;
+public sealed record TextToken(string Text): InlineToken;
+public sealed record EmojiToken(string Shortcode): InlineToken;
+public sealed record LineBreakToken: InlineToken;
+public sealed record BoldToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record ItalicToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record UnderlineToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record StrikethroughToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record CodeToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record RubyToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record RubyTextToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record RubyFallbackToken(ImmutableArray<InlineToken> Children): InlineToken;
+public sealed record HyperlinkToken(string Href, ImmutableArray<InlineToken> Children): InlineToken;
 
 public sealed record ParagraphToken(
     ImmutableArray<InlineToken> Inlines,
