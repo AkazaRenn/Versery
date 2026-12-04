@@ -34,7 +34,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\View\View.csproj" />
+    <ProjectReference Include="..\Views\Views.csproj" />
   </ItemGroup>
 
   <!--

@@ -1,10 +1,10 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
-using View;
+using Views;
 
 namespace App;
 
-public sealed partial class App: Application, View.Interfaces.IWindowHelper {
+public sealed partial class App: Application, Views.Interfaces.IWindowHelper {
     private readonly List<Window> windows = [];
     private MainWindow? mainWindow;
 

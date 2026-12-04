@@ -1,0 +1,26 @@
+using Microsoft.UI.Xaml.Controls;
+using Views.Interfaces;
+
+namespace Views.Pages;
+
+internal sealed partial class Home: Page, INavigationPage {
+    private readonly ViewModels.Pages.Home viewModel = new();
+
+    public Home() {
+        InitializeComponent();
+    }
+
+    public static Type Type => typeof(Home);
+
+    public async Task OnNavigationReInvoke() {
+        if (RefreshListView.IsOnTop) {
+            RefreshListView.RequestRefresh();
+        } else {
+            RefreshListView.ScrollToTop();
+        }
+    }
+
+    private async void RefreshListView_OnItemRealized(int index, bool realized) {
+        await viewModel.OnItemRealized(index, realized);
+    }
+}
