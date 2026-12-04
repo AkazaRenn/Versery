@@ -3,6 +3,6 @@
 namespace Models.DataPersistence;
 
 public sealed partial class Settings {
-    [ObservableSetting]
+    [LocalSetting]
     public partial string ActiveUser { get; set; } = string.Empty;
 }

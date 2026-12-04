@@ -13,7 +13,7 @@ public abstract partial class PaginatedViewModelCollection: ObservableObject {
     [ObservableProperty]
     public partial bool IsLoading { get; protected set; } = false;
     [ObservableProperty]
-    public partial bool HasMoreEntitiesToLoad { get; protected set; } = false;
+    public partial bool HasMoreEntitiesToLoad { get; protected set; } = true;
 }
 
 
@@ -52,43 +52,21 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         }
         ViewModels[index].DownloadMedia();
         if ((index == ViewModels.Count - 1) && HasMoreEntitiesToLoad) {
-            await LoadMoreItems(ViewModels.Count, ViewModels[index].PaginateId);
+            await LoadMoreItems(ViewModels.Count);
         }
     }
 
-    private async Task LoadMoreItems(int startingIndex, string? afterId = null) {
+    private async Task LoadMoreItems(int startingIndex) {
         if (!CanLoad) {
             return;
         }
 
         IsLoading = true;
-        var hasMoreEntitiesToLoad = HasMoreEntitiesToLoad;
         int currentVersion = Version;
 
         try {
-            var viewModels = await Task.Run(async () => {
-                Entity[] entities;
-                if (ViewModels.Count == 0) {
-                    entities = GetFromDatabase(itemsCountPerLoad, afterId);
-                    if (entities.Length == 0) {
-                        entities = await GetFromServer(itemsCountPerLoad, afterId);
-                    }
-                } else if (startingIndex == 0) {
-                    entities = await GetFromServer(itemsCountPerLoad, afterId);
-                } else {
-                    entities = await GetFromServer(itemsCountPerLoad, afterId);
-                    if (entities.Length == 0) {
-                        entities = GetFromDatabase(itemsCountPerLoad, afterId);
-                    }
-                }
-                var viewModels = new ViewModel[entities.Length];
-                for (int i = 0; i < entities.Length; i++) {
-                    viewModels[i] = CreateViewModel(entities[i], currentVersion);
-                }
-                return viewModels;
-            });
-
-            hasMoreEntitiesToLoad = viewModels.Length >= itemsCountPerLoad;
+            var viewModels = await LoadViewModels(startingIndex, currentVersion);
+            HasMoreEntitiesToLoad = viewModels.Length >= itemsCountPerLoad;
             if (viewModels.Length == 0) {
                 return;
             }
@@ -144,7 +122,28 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
             }
         } finally {
             IsLoading = false;
-            HasMoreEntitiesToLoad = hasMoreEntitiesToLoad;
         }
+    }
+
+    private async Task<ViewModel[]> LoadViewModels(int startingIndex, int version) {
+        string? afterId = null;
+
+        // Load in UI thread for bootstrap load
+        if (ViewModels.Count == 0) {
+            var entities = GetFromDatabase(itemsCountPerLoad);
+            if (entities.Length > 0) {
+                return [.. entities.Select(x => CreateViewModel(x, version))];
+            }
+        } else if (startingIndex < ViewModels.Count) {
+            afterId = ViewModels[startingIndex].PaginateId;
+        }
+
+        return await Task.Run(async () => {
+            var entities = await GetFromServer(itemsCountPerLoad, afterId);
+            if ((entities.Length == 0) && (startingIndex > 0)) {
+                entities = GetFromDatabase(itemsCountPerLoad, afterId);
+            }
+            return entities.Select(x => CreateViewModel(x, version)).ToArray();
+        });
     }
 }

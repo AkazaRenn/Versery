@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AkazaRenn.Windows.LocalSettings" Version="1.0.0" />
+    <PackageVersion Include="AkazaRenn.Windows.LocalSettings" Version="1.0.1" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
     <PackageVersion Include="Blurhash.Core" Version="4.2.1" />
     <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.OpacityMaskView" Version="0.1.251217-build.2433" />
