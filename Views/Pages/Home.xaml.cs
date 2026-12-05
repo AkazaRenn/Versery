@@ -26,15 +26,20 @@ internal sealed partial class Home: Page, INavigationPage {
         viewModel.OnItemRealized(index, realized, obj);
     }
 
+    private void Page_LayoutUpdated(object? sender, object args) {
+        LayoutUpdated -= Page_LayoutUpdated;
+        if (viewModel.PersistedScrollAnchor is { } anchor) {
+            RefreshListView.ScrollToViewModel(anchor);
+        }
+    }
+
     private void Page_Loaded(object sender, RoutedEventArgs e) {
         if ((window is null) && (Application.Current is IWindowHelper windowHelper)) {
             windowHelper.TryGetWindow(this, out window);
             window?.Closed += Window_Closed;
         }
         if (!string.IsNullOrWhiteSpace(viewModel.PersistedScrollPosition)) {
-            RefreshListView.SetRelativeScrollPosition(
-                viewModel.PersistedScrollPosition,
-                viewModel.KeyToViewModelHandler);
+            RefreshListView.SetRelativeScrollPosition(viewModel.PersistedScrollPosition, viewModel.KeyToViewModelHandler);
         }
     }
 

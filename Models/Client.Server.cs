@@ -39,17 +39,11 @@ public sealed partial class Client {
     }
 
     public async Task<Page<Entities.Timeline>> GetTimelineFromServer(
-        TimelineType type,
-        uint count,
-        string? afterId = null,
-        string? beforeId = null) {
+        TimelineType type, uint count, string? afterId, string? beforeId) {
         var response = type switch {
-            TimelineType.Home => await server.Timelines.GetTimelineHome(
-                limit: (int)count, max_id: afterId, min_id: beforeId),
-            TimelineType.Federated => await server.Timelines.GetTimelinePublic(
-                limit: (int)count, local: false, max_id: afterId, min_id: beforeId),
-            TimelineType.Local => await server.Timelines.GetTimelinePublic(
-                limit: (int)count, local: true, max_id: afterId, min_id: beforeId),
+            TimelineType.Home => await server.Timelines.GetTimelineHome(limit: (int)count, max_id: afterId, min_id: beforeId),
+            TimelineType.Federated => await server.Timelines.GetTimelinePublic(limit: (int)count, local: false, max_id: afterId, min_id: beforeId),
+            TimelineType.Local => await server.Timelines.GetTimelinePublic(limit: (int)count, local: true, max_id: afterId, min_id: beforeId),
             _ => throw new ArgumentException("Invalid timeline type", nameof(type)),
         };
 
@@ -60,8 +54,8 @@ public sealed partial class Client {
         return new(timelines, nextLink is not null);
     }
 
-    public async Task<Page<Entities.Notification>> GetNotificationFromServer(uint count, string? afterId = null) {
-        var response = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId);
+    public async Task<Page<Entities.Notification>> GetNotificationFromServer(uint count, string? afterId, string? beforeId) {
+        var response = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId, min_id: beforeId);
 
         var nextLink = Refit.GeneratedPaging.NextLink(response, "Link");
         var notifications = response.Content is not null ? AddNotification(response.Content, afterId) : [];

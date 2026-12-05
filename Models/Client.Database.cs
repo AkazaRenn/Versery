@@ -7,12 +7,8 @@ namespace Models;
 public sealed partial class Client {
     private Database database = null!;
 
-    public Entities.Timeline[] GetTimeline(
-        uint count,
-        string? afterId = null,
-        string? beforeId = null,
-        string? aroundId = null) {
-        return database.Timeline.Get(count, afterId, beforeId, aroundId);
+    public Entities.Timeline[] GetTimeline(string? id, uint afterCount, uint beforeCount) {
+        return database.Timeline.Get(id, afterCount, beforeCount);
     }
 
     public Entities.Timeline[] AddTimeline(
@@ -29,8 +25,9 @@ public sealed partial class Client {
         return dbTimelines;
     }
 
-    public Entities.Notification[] GetNotification(uint count, string? afterId = null) {
-        return database.Notification.Get(count, afterId);
+    public Entities.Notification[] GetNotification(
+        string? id, uint afterCount, uint beforeCount) {
+        return database.Notification.Get(id, afterCount, beforeCount);
     }
 
     public Entities.Notification[] AddNotification(Models.Server.Entities.GroupedNotificationsResults notifications, string? afterId = null) {

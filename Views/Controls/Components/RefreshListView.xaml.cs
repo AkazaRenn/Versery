@@ -42,11 +42,14 @@ internal sealed partial class RefreshListView: RefreshContainer {
     }
 
     private void ScrollToTopItem() {
-        if ((scrollViewer is not null) &&
-            (ListView.ItemsSource is IEnumerable<object> items) &&
+        if ((ListView.ItemsSource is IEnumerable<object> items) &&
             items.Any()) {
-            ListView.ScrollIntoView(items.First(), ScrollIntoViewAlignment.Leading);
+            ScrollToViewModel(items.First());
         }
+    }
+
+    public void ScrollToViewModel(object viewModel) {
+        ListView.ScrollIntoView(viewModel, ScrollIntoViewAlignment.Leading);
     }
 
     private void ListView_Loaded(object sender, RoutedEventArgs e) {

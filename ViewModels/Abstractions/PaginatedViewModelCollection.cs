@@ -27,15 +27,8 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     public abstract string PersistedScrollPosition { get; set; }
     protected abstract string PersistedScrollAnchorId { get; set; }
-    protected abstract Entity[] GetFromDatabase(
-        uint count = itemsCountPerLoad,
-        string? afterId = null,
-        string? beforeId = null,
-        string? aroundId = null);
-    protected abstract Task<Page<Entity>> GetFromServer(
-        uint count = itemsCountPerLoad,
-        string? afterId = null,
-        string? beforeId = null);
+    protected abstract Entity[] GetFromDatabase(string? id = null, uint afterCount = 0, uint beforeCount = 0);
+    protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null, string? beforeId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Models.Services.Get<Client>();
 
@@ -62,10 +55,17 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         return key;
     }
 
-    public IAsyncOperation<object?> KeyToViewModelHandler(string key) {
-        return Task.FromResult<object?>(
-            ViewModels.FirstOrDefault(viewModel => viewModel.PaginateId == key)
-        ).AsAsyncOperation();
+    public IAsyncOperation<object?> KeyToViewModelHandler(string _) {
+        return Task.FromResult<object?>(PersistedScrollAnchor).AsAsyncOperation();
+    }
+
+    public ViewModel? PersistedScrollAnchor {
+        get {
+            if (string.IsNullOrWhiteSpace(PersistedScrollAnchorId)) {
+                return null;
+            }
+            return ViewModels.FirstOrDefault(viewModel => viewModel.PaginateId == PersistedScrollAnchorId);
+        }
     }
 
     public async void OnItemRealized(int index, bool realized, object? obj) {
@@ -154,7 +154,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         var page = await GetFromServer(itemsCountPerLoad, afterId: afterId);
         if ((page.Items.Length == 0) && (startingIndex > 0)) {
-            var entities = GetFromDatabase(itemsCountPerLoad, beforeId: null, afterId: afterId);
+            var entities = GetFromDatabase(afterId, itemsCountPerLoad);
             page = new(entities, entities.Length >= itemsCountPerLoad);
         }
         return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
@@ -167,8 +167,8 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         int currentVersion = Version;
         var anchorId = string.IsNullOrWhiteSpace(PersistedScrollAnchorId) ? null : PersistedScrollAnchorId;
-        var entities = GetFromDatabase(bootstrapLoadItemsCount, aroundId: anchorId);
-        MoreEntitiesToLoad = entities.Length >= bootstrapLoadItemsCount;
+        var afterCount = anchorId is null ? bootstrapLoadItemsCount : bootstrapLoadItemsCount / 2;
+        var entities = GetFromDatabase(anchorId, afterCount, bootstrapLoadItemsCount - afterCount);
         var viewModels = entities.Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
         foreach (var viewModel in viewModels) {
             ViewModels.Add(viewModel);
@@ -178,14 +178,14 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     private async void FillRemainingItems() {
         using var _ = await loadLock.Lock();
-        await Task.Delay(1000);
+        await Task.Delay(2000);
         if (!client.SignedIn || ViewModels.Count == 0) {
             return;
         }
 
         int currentVersion = Version;
         var previous = await Task.Run(() => {
-            var entities = GetFromDatabase(int.MaxValue, beforeId: ViewModels[0].PaginateId);
+            var entities = GetFromDatabase(ViewModels[0].PaginateId, beforeCount: int.MaxValue);
             return entities.Reverse().Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
         });
         for (var i = 0; i < previous.Length; i++) {

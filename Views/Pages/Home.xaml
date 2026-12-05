@@ -8,6 +8,7 @@
     xmlns:utilities="using:Views.Utilities"
     xmlns:vm.controls="using:ViewModels.Controls"
     NavigationCacheMode="Required"
+    LayoutUpdated="Page_LayoutUpdated"
     Loaded="Page_Loaded">
     <components:RefreshListView
         x:Name="RefreshListView"

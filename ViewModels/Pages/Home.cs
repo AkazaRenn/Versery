@@ -22,19 +22,11 @@ public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.
         return new(entity, version);
     }
 
-    protected override Models.Entities.Timeline[] GetFromDatabase(
-        uint count,
-        string? afterId = null,
-        string? beforeId = null,
-        string? aroundId = null) {
-        return client.GetTimeline(count, afterId, beforeId, aroundId);
+    protected override Models.Entities.Timeline[] GetFromDatabase(string? id, uint afterCount, uint beforeCount) {
+        return client.GetTimeline(id, afterCount, beforeCount);
     }
 
-    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(
-        uint count,
-        string? afterId = null,
-        string? beforeId = null) {
-        return await client.GetTimelineFromServer(
-            TimelineType.Home, count, afterId, beforeId);
+    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId, string? beforeId) {
+        return await client.GetTimelineFromServer(TimelineType.Home, count, afterId, beforeId);
     }
 }
