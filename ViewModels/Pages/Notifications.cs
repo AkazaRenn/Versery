@@ -1,10 +1,18 @@
 ﻿using Models;
+using Models.DataPersistence;
 using ViewModels.Abstractions;
 using ViewModels.Controls;
 
 namespace ViewModels.Pages;
 
 public sealed partial class Notifications: PaginatedViewModelCollection<Notification, Models.Entities.Notification> {
+    private readonly Settings settings = Services.Get<Settings>();
+
+    public override string PersistedScrollPosition {
+        get => settings.NotificationsScrollPosition;
+        set => settings.NotificationsScrollPosition = value;
+    }
+
     protected override Notification CreateViewModel(Models.Entities.Notification entity, int version) {
         return new(entity, version);
     }

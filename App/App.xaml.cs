@@ -40,6 +40,9 @@ public sealed partial class App: Application, Views.Interfaces.IWindowHelper {
 
     private void Window_Closed(object sender, WindowEventArgs args) {
         windows.RemoveAll(w => w == (Window)sender);
+        if (ReferenceEquals(sender, mainWindow)) {
+            mainWindow = null;
+        }
     }
 
     public bool TryGetWindow(UIElement element, out Window? window) {

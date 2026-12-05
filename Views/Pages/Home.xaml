@@ -7,7 +7,8 @@
     xmlns:components="using:Views.Controls.Components"
     xmlns:utilities="using:Views.Utilities"
     xmlns:vm.controls="using:ViewModels.Controls"
-    NavigationCacheMode="Required">
+    NavigationCacheMode="Required"
+    Loaded="Page_Loaded">
     <components:RefreshListView
         x:Name="RefreshListView"
         MaxWidth="600"

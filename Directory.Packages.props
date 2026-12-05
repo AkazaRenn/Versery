@@ -3,15 +3,15 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AkazaRenn.Windows.LocalSettings" Version="1.0.1" />
+    <PackageVersion Include="AkazaRenn.Windows.LocalSettings" Version="1.0.2" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
     <PackageVersion Include="Blurhash.Core" Version="4.2.1" />
     <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.OpacityMaskView" Version="0.1.251217-build.2433" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Animations" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Collections" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.RichSuggestBox" Version="8.2.251219" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Animations" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Collections" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.RichSuggestBox" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Converters" Version="8.2.251219" />
     <PackageVersion Include="DependencyPropertyGenerator" Version="1.5.1" />
     <PackageVersion Include="DevEnvy.FFmpeg.Binaries.LGPLv3.Runtime.win-arm64" Version="9.0.2.1800" />

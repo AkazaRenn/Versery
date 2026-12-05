@@ -1,4 +1,5 @@
 using Models;
+using Models.DataPersistence;
 using Models.Enumerations;
 using ViewModels.Abstractions;
 using ViewModels.Controls;
@@ -6,6 +7,13 @@ using ViewModels.Controls;
 namespace ViewModels.Pages;
 
 public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.Entities.Timeline> {
+    private readonly Settings settings = Services.Get<Settings>();
+
+    public override string PersistedScrollPosition {
+        get => settings.HomeScrollPosition;
+        set => settings.HomeScrollPosition = value;
+    }
+
     protected override Timeline CreateViewModel(Models.Entities.Timeline entity, int version) {
         return new(entity, version);
     }

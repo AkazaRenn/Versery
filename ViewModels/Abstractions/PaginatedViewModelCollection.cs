@@ -22,6 +22,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     where Entity : Models.Interfaces.IDatabaseEntity {
     public ObservableCollection<ViewModel> ViewModels { get; } = [];
 
+    public abstract string PersistedScrollPosition { get; set; }
     protected abstract Entity[] GetFromDatabase(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
@@ -43,6 +44,10 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     public Func<Task> LoadLatestItems => LoadLatestItemsInternal;
     private async Task LoadLatestItemsInternal() {
         await LoadMoreItems(0);
+    }
+
+    public string ViewModelToKeyHandler(object? obj) {
+        return (obj as ViewModel)?.PaginateId ?? string.Empty;
     }
 
     public async void OnItemRealized(int index, bool realized, object? obj) {
@@ -143,7 +148,8 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         return await Task.Run(async () => {
             var page = await GetFromServer(itemsCountPerLoad, afterId);
             if ((page.Items.Length == 0) && (startingIndex > 0)) {
-                page = new(GetFromDatabase(itemsCountPerLoad, afterId), true);
+                var entities = GetFromDatabase(itemsCountPerLoad, afterId);
+                page = new(entities, entities.Length >= itemsCountPerLoad);
             }
             return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
         });
