@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
+using System.Diagnostics.CodeAnalysis;
 using Views;
 
 namespace App;
@@ -45,7 +46,7 @@ public sealed partial class App: Application, Views.Interfaces.IWindowHelper {
         }
     }
 
-    public bool TryGetWindow(UIElement element, out Window? window) {
+    public bool TryGetWindow(UIElement element, [NotNullWhen(true)] out Window? window) {
         window = windows.FirstOrDefault(w => w.Content.XamlRoot == element.XamlRoot);
         return window != null;
     }

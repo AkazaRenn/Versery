@@ -28,7 +28,7 @@ public static partial class Image {
 
     private static void Image_Loaded(object sender, RoutedEventArgs e) {
         if ((sender is Microsoft.UI.Xaml.Controls.Image image) && (Application.Current is IWindowHelper windowHelper)) {
-            if (windowHelper.TryGetWindow(image, out var window) && (window is not null)) {
+            if (windowHelper.TryGetWindow(image, out var window)) {
                 if (!registeredImages.TryGetValue(window, out var images)) {
                     images = [];
                     registeredImages[window] = images;
@@ -43,7 +43,7 @@ public static partial class Image {
 
     private static void Image_Unloaded(object sender, RoutedEventArgs e) {
         if ((sender is Microsoft.UI.Xaml.Controls.Image image) && (Application.Current is IWindowHelper windowHelper)) {
-            if (windowHelper.TryGetWindow(image, out var window) && (window is not null)) {
+            if (windowHelper.TryGetWindow(image, out var window)) {
                 if (registeredImages.TryGetValue(window, out var images)) {
                     _ = images.Remove(image);
                     if (images.Count == 0) {

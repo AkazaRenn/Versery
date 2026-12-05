@@ -7,9 +7,7 @@
     xmlns:components="using:Views.Controls.Components"
     xmlns:utilities="using:Views.Utilities"
     xmlns:vm.controls="using:ViewModels.Controls"
-    NavigationCacheMode="Required"
-    LayoutUpdated="Page_LayoutUpdated"
-    Loaded="Page_Loaded">
+    NavigationCacheMode="Required">
     <components:RefreshListView
         x:Name="RefreshListView"
         MaxWidth="600"
@@ -18,6 +16,9 @@
         LoadLatest="{x:Bind viewModel.LoadLatestItems}"
         IsLoading="{x:Bind viewModel.IsLoading, Mode=OneWay}"
         LoadMoreButtonVisibility="{x:Bind utilities:Converters.BoolToVisibility(viewModel.MoreEntitiesToLoad), Mode=OneWay}"
+        RestoredScrollAnchor="{x:Bind viewModel.RestoredAnchorViewModel}"
+        PersistedScrollPosition="{x:Bind viewModel.PersistedScrollPosition, Mode=TwoWay}"
+        ItemToKeyHandler="{x:Bind viewModel.ViewModelToKeyHandler}"
         OnItemRealized="RefreshListView_OnItemRealized">
         <components:RefreshListView.ItemTemplate>
             <DataTemplate x:DataType="vm.controls:Timeline">

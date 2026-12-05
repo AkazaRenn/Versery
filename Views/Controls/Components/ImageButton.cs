@@ -51,8 +51,8 @@ internal partial class ImageButton: Grid {
     private void ImageButton_Loaded(object sender, RoutedEventArgs e) {
         if ((window is null) && (Application.Current is IWindowHelper windowHelper)) {
             if (windowHelper.TryGetWindow(this, out window)) {
-                window?.Activated -= Window_Activated;
-                window?.Activated += Window_Activated;
+                window.Activated -= Window_Activated;
+                window.Activated += Window_Activated;
             }
         }
     }

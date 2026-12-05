@@ -11,6 +11,7 @@
         x:Name="ListView"
         SelectionMode="None"
         ScrollViewer.VerticalScrollBarVisibility="Hidden"
+        LayoutUpdated="ListView_LayoutUpdated"
         Loaded="ListView_Loaded"
         ContainerContentChanging="ListView_ContainerContentChanging">
         <ListView.ItemContainerStyle>

@@ -4,7 +4,6 @@ using Models;
 using Models.Utilities;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
 
 namespace ViewModels.Abstractions;
 
@@ -23,6 +22,18 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     where ViewModel : PaginatedViewModel
     where Entity : Models.Interfaces.IDatabaseEntity {
     public ObservableCollection<ViewModel> ViewModels { get; } = [];
+    public ViewModel? RestoredAnchorViewModel {
+        get {
+            if (string.IsNullOrWhiteSpace(PersistedScrollAnchorId)) {
+                return null;
+            }
+
+            var anchor = ViewModels.FirstOrDefault(viewModel => viewModel.PaginateId == PersistedScrollAnchorId);
+            PersistedScrollAnchorId = string.Empty;
+            return anchor;
+        }
+    }
+
     private readonly AsyncLock loadLock = new();
 
     public abstract string PersistedScrollPosition { get; set; }
@@ -48,25 +59,11 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     }
 
     public Func<Task> LoadLatestItems => () => LoadMoreItems(true);
-
-    public string ViewModelToKeyHandler(object? obj) {
+    public Func<object, string> ViewModelToKeyHandler => (obj) => {
         var key = (obj as ViewModel)?.PaginateId ?? string.Empty;
         PersistedScrollAnchorId = key;
         return key;
-    }
-
-    public IAsyncOperation<object?> KeyToViewModelHandler(string _) {
-        return Task.FromResult<object?>(PersistedScrollAnchor).AsAsyncOperation();
-    }
-
-    public ViewModel? PersistedScrollAnchor {
-        get {
-            if (string.IsNullOrWhiteSpace(PersistedScrollAnchorId)) {
-                return null;
-            }
-            return ViewModels.FirstOrDefault(viewModel => viewModel.PaginateId == PersistedScrollAnchorId);
-        }
-    }
+    };
 
     public async void OnItemRealized(int index, bool realized, object? obj) {
         if (obj is ViewModel viewModel) {
