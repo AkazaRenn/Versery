@@ -13,16 +13,28 @@ public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.
         get => settings.HomeScrollPosition;
         set => settings.HomeScrollPosition = value;
     }
+    protected override string PersistedScrollAnchorId {
+        get => settings.HomeScrollAnchorId;
+        set => settings.HomeScrollAnchorId = value;
+    }
 
     protected override Timeline CreateViewModel(Models.Entities.Timeline entity, int version) {
         return new(entity, version);
     }
 
-    protected override Models.Entities.Timeline[] GetFromDatabase(uint count, string? afterId = null) {
-        return client.GetTimeline(count, afterId);
+    protected override Models.Entities.Timeline[] GetFromDatabase(
+        uint count,
+        string? afterId = null,
+        string? beforeId = null,
+        string? aroundId = null) {
+        return client.GetTimeline(count, afterId, beforeId, aroundId);
     }
 
-    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId = null) {
-        return await client.GetTimelineFromServer(TimelineType.Home, count, afterId);
+    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(
+        uint count,
+        string? afterId = null,
+        string? beforeId = null) {
+        return await client.GetTimelineFromServer(
+            TimelineType.Home, count, afterId, beforeId);
     }
 }

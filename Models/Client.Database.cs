@@ -7,11 +7,17 @@ namespace Models;
 public sealed partial class Client {
     private Database database = null!;
 
-    public Entities.Timeline[] GetTimeline(uint count, string? afterId = null) {
-        return [.. database.Timeline.Get(count, afterId)];
+    public Entities.Timeline[] GetTimeline(
+        uint count,
+        string? afterId = null,
+        string? beforeId = null,
+        string? aroundId = null) {
+        return database.Timeline.Get(count, afterId, beforeId, aroundId);
     }
 
-    public Entities.Timeline[] AddTimeline(IEnumerable<Models.Server.Entities.Status> serverStatuses, string? afterId = null) {
+    public Entities.Timeline[] AddTimeline(
+        IEnumerable<Models.Server.Entities.Status> serverStatuses,
+        bool drop = false) {
         serverStatuses = serverStatuses.ToCollection();
         var flattened = serverStatuses.Flattened.DistinctBy(x => x.Id).ToCollection();
         database.Status.Add(flattened.Select(x => new Entities.Status(x)));
@@ -19,12 +25,12 @@ public sealed partial class Client {
         database.Account.Add(accounts);
 
         var dbTimelines = serverStatuses.Select(x => new Entities.Timeline(x)).ToArray();
-        database.Timeline.Add(dbTimelines, afterId is null);
+        database.Timeline.Add(dbTimelines, drop);
         return dbTimelines;
     }
 
     public Entities.Notification[] GetNotification(uint count, string? afterId = null) {
-        return [.. database.Notification.Get(count, afterId)];
+        return database.Notification.Get(count, afterId);
     }
 
     public Entities.Notification[] AddNotification(Models.Server.Entities.GroupedNotificationsResults notifications, string? afterId = null) {

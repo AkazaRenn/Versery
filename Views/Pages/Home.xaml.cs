@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using ViewModels.Abstractions;
 using Views.Interfaces;
 
 namespace Views.Pages;
@@ -31,6 +30,11 @@ internal sealed partial class Home: Page, INavigationPage {
         if ((window is null) && (Application.Current is IWindowHelper windowHelper)) {
             windowHelper.TryGetWindow(this, out window);
             window?.Closed += Window_Closed;
+        }
+        if (!string.IsNullOrWhiteSpace(viewModel.PersistedScrollPosition)) {
+            RefreshListView.SetRelativeScrollPosition(
+                viewModel.PersistedScrollPosition,
+                viewModel.KeyToViewModelHandler);
         }
     }
 

@@ -68,23 +68,80 @@ internal sealed class Store<T>: IDisposable
 
     public string DataDirectory => Path.Combine(root, accountId, name);
 
-    public IEnumerable<T> GetDescending(string? afterId = null) {
+    public T[] Get(
+        uint count,
+        string? afterId = null,
+        string? beforeId = null,
+        string? aroundId = null) {
+        if (count == 0) {
+            return [];
+        }
+        if (aroundId is not null) {
+            return GetAround(aroundId, count);
+        }
+        if (beforeId is not null) {
+            return GetAscending(beforeId, (int)count);
+        }
+        return GetDescending(afterId, (int)count);
+    }
+
+    private T[] GetAscending(string? beforeId, int count) {
+        using var iterator = Tree.CreateIterator();
+        return [.. Get(iterator, beforeId).Take(count)];
+    }
+
+    private T[] GetDescending(string? afterId, int count) {
         using var iterator = Tree.CreateReverseIterator();
-        if (afterId is null) {
+        return [.. Get(iterator, afterId).Take(count)];
+    }
+
+    private static IEnumerable<T> Get(IZoneTreeIterator<string, T> iterator, string? id) {
+        if (id is null) {
             iterator.SeekFirst();
         } else {
-            iterator.Seek(afterId);
+            iterator.Seek(id);
             if (!iterator.Next()) {
                 yield break;
             }
-            // Seek is inclusive when the key exists.
-            if (iterator.CurrentKey != afterId) {
+            if (iterator.CurrentKey != id) {
                 yield return iterator.CurrentValue;
             }
         }
         while (iterator.Next()) {
             yield return iterator.CurrentValue;
         }
+    }
+
+    public T[] GetAround(string anchorId, uint count) {
+        if (count == 0 || !TryGet(anchorId, out var anchor)) {
+            return [];
+        }
+        if (count == 1) {
+            return [anchor];
+        }
+
+        var surroundingCount = (int)count - 1;
+        var requestedBefore = ((int)count + 1) / 2 - 1;
+        var requestedAfter = (int)count / 2;
+
+        var before = GetAscending(anchorId, requestedBefore);
+        var after = GetDescending(anchorId, requestedAfter);
+
+        if (before.Length < requestedBefore) {
+            after = GetDescending(
+                anchorId,
+                surroundingCount - before.Length);
+        } else if (after.Length < requestedAfter) {
+            before = GetAscending(
+                anchorId,
+                surroundingCount - after.Length);
+        }
+
+        var result = new List<T>((int)count);
+        result.AddRange(before.Reverse());
+        result.Add(anchor);
+        result.AddRange(after);
+        return [.. result];
     }
 
     public void Dispose() {

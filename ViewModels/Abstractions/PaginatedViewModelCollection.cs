@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.Messaging;
 using Models;
 using Models.Utilities;
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Foundation;
 
 namespace ViewModels.Abstractions;
 
@@ -21,19 +23,30 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     where ViewModel : PaginatedViewModel
     where Entity : Models.Interfaces.IDatabaseEntity {
     public ObservableCollection<ViewModel> ViewModels { get; } = [];
+    private readonly AsyncLock loadLock = new();
 
     public abstract string PersistedScrollPosition { get; set; }
-    protected abstract Entity[] GetFromDatabase(uint count = itemsCountPerLoad, string? afterId = null);
-    protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
+    protected abstract string PersistedScrollAnchorId { get; set; }
+    protected abstract Entity[] GetFromDatabase(
+        uint count = itemsCountPerLoad,
+        string? afterId = null,
+        string? beforeId = null,
+        string? aroundId = null);
+    protected abstract Task<Page<Entity>> GetFromServer(
+        uint count = itemsCountPerLoad,
+        string? afterId = null,
+        string? beforeId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Models.Services.Get<Client>();
 
-    private bool CanLoad => client.SignedIn && !IsLoading;
-    private const uint itemsCountPerLoad = Constants.ItemsCountPerLoad;
+    private const uint itemsCountPerLoad = 40;
+    private const uint bootstrapLoadItemsCount = 20;
 
     public PaginatedViewModelCollection() {
+        loadLock.StateChanged += isLocked => IsLoading = isLocked;
+        LoadInitialItems();
+        FillRemainingItems();
         StrongReferenceMessenger.Default.Register<Messages.SignInCompleted>(this);
-        _ = LoadLatestItems();
     }
 
     public void Receive(Messages.SignInCompleted message) {
@@ -41,13 +54,18 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
         _ = LoadLatestItems();
     }
 
-    public Func<Task> LoadLatestItems => LoadLatestItemsInternal;
-    private async Task LoadLatestItemsInternal() {
-        await LoadMoreItems(0);
-    }
+    public Func<Task> LoadLatestItems => () => LoadMoreItems(true);
 
     public string ViewModelToKeyHandler(object? obj) {
-        return (obj as ViewModel)?.PaginateId ?? string.Empty;
+        var key = (obj as ViewModel)?.PaginateId ?? string.Empty;
+        PersistedScrollAnchorId = key;
+        return key;
+    }
+
+    public IAsyncOperation<object?> KeyToViewModelHandler(string key) {
+        return Task.FromResult<object?>(
+            ViewModels.FirstOrDefault(viewModel => viewModel.PaginateId == key)
+        ).AsAsyncOperation();
     }
 
     public async void OnItemRealized(int index, bool realized, object? obj) {
@@ -57,101 +75,122 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         if (realized) {
             if ((index == ViewModels.Count - 1) && MoreEntitiesToLoad) {
-                await LoadMoreItems(ViewModels.Count);
+                await LoadMoreItems(false);
             }
         }
     }
 
-    private async Task LoadMoreItems(int startingIndex) {
-        if (!CanLoad) {
+    private async Task LoadMoreItems(bool refresh = true) {
+        using var _ = await loadLock.Lock();
+        if (!client.SignedIn) {
             return;
         }
 
-        IsLoading = true;
+        int startingIndex = refresh ? 0 : ViewModels.Count;
         int currentVersion = Version;
+        var viewModelsPage = await Task.Run(() => LoadViewModels(startingIndex, currentVersion));
+        MoreEntitiesToLoad = viewModelsPage.More;
+        var viewModels = viewModelsPage.Items;
+        if (viewModels.Length == 0) {
+            return;
+        }
 
-        try {
-            var viewModelsPage = await LoadViewModels(startingIndex, currentVersion);
-            MoreEntitiesToLoad = viewModelsPage.More;
-            var viewModels = viewModelsPage.Items;
-            if (viewModels.Length == 0) {
-                return;
+        int overlappingStartingIndex;
+        if (startingIndex == ViewModels.Count) {
+            overlappingStartingIndex = -1;
+        } else {
+            overlappingStartingIndex = Array.FindIndex(viewModels, x => x.Id == ViewModels[startingIndex].Id);
+        }
+        if (overlappingStartingIndex < 0) {
+            overlappingStartingIndex = viewModels.Length;
+            if (startingIndex == 0) {
+                ViewModels.Clear();
             }
+        }
 
-            int overlappingStartingIndex;
-            if (startingIndex == ViewModels.Count) {
-                overlappingStartingIndex = -1;
-            } else {
-                overlappingStartingIndex = Array.FindIndex(viewModels, x => x.Id == ViewModels[startingIndex].Id);
-            }
-            if (overlappingStartingIndex < 0) {
-                overlappingStartingIndex = viewModels.Length;
-                if (startingIndex == 0) {
-                    ViewModels.Clear();
+        // Reduce the size of the collection to match the new items
+        for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
+            ViewModels.RemoveAt(i);
+        }
+
+        // Add new items to the beginning
+        for (int i = 0; i < overlappingStartingIndex; i++) {
+            int targetIndex = i + startingIndex;
+            ViewModels.Insert(i + startingIndex, viewModels[i]);
+            ViewModels[targetIndex].Update(currentVersion);
+        }
+
+        // Update existing items and remove any that is no longer present
+        for (int i = overlappingStartingIndex; i < viewModels.Length;) {
+            int targetIndex = i + startingIndex;
+            // Getting extra item from sever response
+            // Rare case, just remove all of the rest and re-add
+            if (targetIndex >= ViewModels.Count) {
+                for (int j = i; j < viewModels.Length; j++) {
+                    ViewModels.Add(viewModels[j]);
+                    viewModels[j].Update(currentVersion);
                 }
+                break;
             }
-
-            // Reduce the size of the collection to match the new items
-            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
-                ViewModels.RemoveAt(i);
-            }
-
-            // Add new items to the beginning
-            for (int i = 0; i < overlappingStartingIndex; i++) {
-                int targetIndex = i + startingIndex;
-                ViewModels.Insert(i + startingIndex, viewModels[i]);
+            if (viewModels[i].Id == ViewModels[targetIndex].Id) {
                 ViewModels[targetIndex].Update(currentVersion);
+                i++;
+            } else {
+                ViewModels.RemoveAt(targetIndex);
             }
+        }
 
-            // Update existing items and remove any that is no longer present
-            for (int i = overlappingStartingIndex; i < viewModels.Length;) {
-                int targetIndex = i + startingIndex;
-                // Getting extra item from sever response
-                // Rare case, just remove all of the rest and re-add
-                if (targetIndex >= ViewModels.Count) {
-                    for (int j = i; j < viewModels.Length; j++) {
-                        ViewModels.Add(viewModels[j]);
-                        viewModels[j].Update(currentVersion);
-                    }
-                    break;
-                }
-                if (viewModels[i].Id == ViewModels[targetIndex].Id) {
-                    ViewModels[targetIndex].Update(currentVersion);
-                    i++;
-                } else {
-                    ViewModels.RemoveAt(targetIndex);
-                }
-            }
-
-            // Clear the rest of the items
-            for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
-                ViewModels.RemoveAt(i);
-            }
-        } finally {
-            IsLoading = false;
+        // Clear the rest of the items
+        for (int i = ViewModels.Count - 1; i >= viewModels.Length + startingIndex; i--) {
+            ViewModels.RemoveAt(i);
         }
     }
 
     private async Task<Page<ViewModel>> LoadViewModels(int startingIndex, int version) {
         string? afterId = null;
-
-        // Load in UI thread for bootstrap load
-        if (ViewModels.Count == 0) {
-            var entities = GetFromDatabase(itemsCountPerLoad);
-            if (entities.Length > 0) {
-                return new([.. entities.Select(x => CreateViewModel(x, version))], true);
-            }
-        } else if (startingIndex == ViewModels.Count) {
+        if ((startingIndex > 0) && (startingIndex == ViewModels.Count)) {
             afterId = ViewModels[startingIndex - 1].PaginateId;
         }
 
-        return await Task.Run(async () => {
-            var page = await GetFromServer(itemsCountPerLoad, afterId);
-            if ((page.Items.Length == 0) && (startingIndex > 0)) {
-                var entities = GetFromDatabase(itemsCountPerLoad, afterId);
-                page = new(entities, entities.Length >= itemsCountPerLoad);
-            }
-            return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
+        var page = await GetFromServer(itemsCountPerLoad, afterId: afterId);
+        if ((page.Items.Length == 0) && (startingIndex > 0)) {
+            var entities = GetFromDatabase(itemsCountPerLoad, beforeId: null, afterId: afterId);
+            page = new(entities, entities.Length >= itemsCountPerLoad);
+        }
+        return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
+    }
+
+    private void LoadInitialItems() {
+        if (!client.SignedIn) {
+            return;
+        }
+
+        int currentVersion = Version;
+        var anchorId = string.IsNullOrWhiteSpace(PersistedScrollAnchorId) ? null : PersistedScrollAnchorId;
+        var entities = GetFromDatabase(bootstrapLoadItemsCount, aroundId: anchorId);
+        MoreEntitiesToLoad = entities.Length >= bootstrapLoadItemsCount;
+        var viewModels = entities.Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
+        foreach (var viewModel in viewModels) {
+            ViewModels.Add(viewModel);
+            viewModel.Update(currentVersion);
+        }
+    }
+
+    private async void FillRemainingItems() {
+        using var _ = await loadLock.Lock();
+        await Task.Delay(1000);
+        if (!client.SignedIn || ViewModels.Count == 0) {
+            return;
+        }
+
+        int currentVersion = Version;
+        var previous = await Task.Run(() => {
+            var entities = GetFromDatabase(int.MaxValue, beforeId: ViewModels[0].PaginateId);
+            return entities.Reverse().Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
         });
+        for (var i = 0; i < previous.Length; i++) {
+            ViewModels.Insert(i, previous[i]);
+            previous[i].Update(currentVersion);
+        }
     }
 }

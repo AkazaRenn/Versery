@@ -38,16 +38,25 @@ public sealed partial class Client {
         return [.. (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker)];
     }
 
-    public async Task<Page<Entities.Timeline>> GetTimelineFromServer(TimelineType type, uint count, string? afterId = null) {
+    public async Task<Page<Entities.Timeline>> GetTimelineFromServer(
+        TimelineType type,
+        uint count,
+        string? afterId = null,
+        string? beforeId = null) {
         var response = type switch {
-            TimelineType.Home => await server.Timelines.GetTimelineHome(limit: (int)count, max_id: afterId),
-            TimelineType.Federated => await server.Timelines.GetTimelinePublic(limit: (int)count, local: false, max_id: afterId),
-            TimelineType.Local => await server.Timelines.GetTimelinePublic(limit: (int)count, local: true, max_id: afterId),
+            TimelineType.Home => await server.Timelines.GetTimelineHome(
+                limit: (int)count, max_id: afterId, min_id: beforeId),
+            TimelineType.Federated => await server.Timelines.GetTimelinePublic(
+                limit: (int)count, local: false, max_id: afterId, min_id: beforeId),
+            TimelineType.Local => await server.Timelines.GetTimelinePublic(
+                limit: (int)count, local: true, max_id: afterId, min_id: beforeId),
             _ => throw new ArgumentException("Invalid timeline type", nameof(type)),
         };
 
         var nextLink = Refit.GeneratedPaging.NextLink(response, "Link");
-        var timelines = AddTimeline(response.Content ?? [], afterId);
+        var timelines = AddTimeline(
+            response.Content ?? [],
+            drop: afterId is null && beforeId is null);
         return new(timelines, nextLink is not null);
     }
 

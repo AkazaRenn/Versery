@@ -12,8 +12,6 @@ public static class Constants {
     public const string ProjectLink = "https://github.com/AkazaRenn/Versery/";
     public static readonly Guid MsaAppId = new("bce54557-aa3a-4341-add6-b5e0cbb1cf77");
 
-    public const int ItemsCountPerLoad = 40;
-
     private static readonly Lazy<CultureInfo[]> languageList = new(BuildLanguageList);
     public static CultureInfo[] LanguageList => languageList.Value;
     private static CultureInfo[] BuildLanguageList() {

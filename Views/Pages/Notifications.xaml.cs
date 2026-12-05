@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using ViewModels.Abstractions;
 using Views.Interfaces;
 
 namespace Views.Pages;

@@ -34,8 +34,11 @@ internal sealed partial class RefreshListView: RefreshContainer {
         return ListViewPersistenceHelper.GetRelativeScrollPosition(ListView, itemToKeyHandler);
     }
 
-    public async void SetRelativeScrollPosition(string relativeScrollPosition, ListViewKeyToItemHandler keyToItemHandler) {
-        await ListViewPersistenceHelper.SetRelativeScrollPositionAsync(ListView, relativeScrollPosition, keyToItemHandler);
+    public void SetRelativeScrollPosition(string relativeScrollPosition, ListViewKeyToItemHandler keyToItemHandler) {
+        _ = ListViewPersistenceHelper.SetRelativeScrollPositionAsync(
+            ListView,
+            relativeScrollPosition,
+            keyToItemHandler);
     }
 
     private void ScrollToTopItem() {
