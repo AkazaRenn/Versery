@@ -26,7 +26,7 @@ public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.
         return client.GetTimeline(id, afterCount, beforeCount);
     }
 
-    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId, string? beforeId) {
-        return await client.GetTimelineFromServer(TimelineType.Home, count, afterId, beforeId);
+    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId) {
+        return await client.GetTimelineFromServer(TimelineType.Home, count, afterId);
     }
 }

@@ -11,9 +11,7 @@ public sealed partial class Client {
         return database.Timeline.Get(id, afterCount, beforeCount);
     }
 
-    public Entities.Timeline[] AddTimeline(
-        IEnumerable<Models.Server.Entities.Status> serverStatuses,
-        bool drop = false) {
+    public Entities.Timeline[] AddTimeline(IEnumerable<Models.Server.Entities.Status> serverStatuses, bool drop = false) {
         serverStatuses = serverStatuses.ToCollection();
         var flattened = serverStatuses.Flattened.DistinctBy(x => x.Id).ToCollection();
         database.Status.Add(flattened.Select(x => new Entities.Status(x)));

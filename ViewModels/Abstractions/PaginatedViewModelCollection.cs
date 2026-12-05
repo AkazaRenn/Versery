@@ -28,7 +28,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     public abstract string PersistedScrollPosition { get; set; }
     protected abstract string PersistedScrollAnchorId { get; set; }
     protected abstract Entity[] GetFromDatabase(string? id = null, uint afterCount = 0, uint beforeCount = 0);
-    protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null, string? beforeId = null);
+    protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Models.Services.Get<Client>();
 
@@ -152,7 +152,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
             afterId = ViewModels[startingIndex - 1].PaginateId;
         }
 
-        var page = await GetFromServer(itemsCountPerLoad, afterId: afterId);
+        var page = await GetFromServer(itemsCountPerLoad, afterId);
         if ((page.Items.Length == 0) && (startingIndex > 0)) {
             var entities = GetFromDatabase(afterId, itemsCountPerLoad);
             page = new(entities, entities.Length >= itemsCountPerLoad);

@@ -25,7 +25,7 @@ public sealed partial class Notifications: PaginatedViewModelCollection<Notifica
         return client.GetNotification(id, afterCount, beforeCount);
     }
 
-    protected override async Task<Page<Models.Entities.Notification>> GetFromServer(uint count, string? afterId, string? beforeId) {
-        return await client.GetNotificationFromServer(count, afterId, beforeId);
+    protected override async Task<Page<Models.Entities.Notification>> GetFromServer(uint count, string? afterId) {
+        return await client.GetNotificationFromServer(count, afterId);
     }
 }
