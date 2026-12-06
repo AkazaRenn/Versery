@@ -18,7 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Refitter.MSBuild" PrivateAssets="all" />
-    <UpToDateCheckInput Include="Server\Mastodon.refitter;..\Dependency\mastodon-openapi\dist\schema.json" />
+    <UpToDateCheckInput Include="Server\Mastodon.refitter;..\Dependencies\mastodon-openapi\dist\schema.json" />
     <Compile Remove="Server\Generated\**" />
   </ItemGroup>
 </Project>

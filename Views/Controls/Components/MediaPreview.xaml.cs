@@ -41,9 +41,8 @@ internal sealed partial class MediaPreview: ImageButton {
         get;
         set {
             if (field != value) {
-                field = value;
-                if ((BitmapImage.PixelHeight > 0) && (BitmapImage.PixelWidth > 0)) {
-                    Blur.IsHitTestVisible = value;
+                field = IsEnabled = value;
+                if (BitmapImage.UriSource is not null) {
                     Blur.Opacity = value ? 1 : 0;
                 }
             }
@@ -52,7 +51,6 @@ internal sealed partial class MediaPreview: ImageButton {
     } = true;
 
     private void BitmapImage_ImageOpened(object sender, RoutedEventArgs e) {
-        Blur.IsHitTestVisible = BlurOn;
         Blur.Opacity = BlurOn ? 1 : 0;
     }
 
@@ -63,8 +61,8 @@ internal sealed partial class MediaPreview: ImageButton {
             (Aspect <= 0)) {
             Blur.Fill = DefaultBlur;
         } else {
-            int width = 32;
-            int height = 32;
+            const int width = 32;
+            const int height = 32;
             var pixels = await Task.Run(() => {
                 var decoded = new Pixel[width, height];
                 Core.Decode(blurhash, decoded);

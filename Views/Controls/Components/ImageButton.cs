@@ -46,6 +46,7 @@ internal partial class ImageButton: Grid {
         Unloaded += ImageButton_Unloaded;
         Children.Add(Button);
         Tooltip = null;
+        Canvas.SetZIndex(Button, 1);
     }
 
     private void ImageButton_Loaded(object sender, RoutedEventArgs e) {
