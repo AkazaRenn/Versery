@@ -18,7 +18,7 @@ namespace Views;
 
 public sealed partial class MainWindow: WindowEx, IGraphicsDeviceProvider {
     private readonly Dictionary<Type, NavigationViewItem> navigationItems = [];
-    private readonly ViewModels.MainWindow viewModel = new();
+    private readonly ViewModels.MainWindow viewModel = Services.Get<ViewModels.MainWindow>();
 
     public CanvasDevice CanvasDevice { get; }
     public CompositionGraphicsDevice CompositionGraphicsDevice { get; }

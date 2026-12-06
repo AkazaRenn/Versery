@@ -6,22 +6,19 @@ using Views;
 namespace App;
 
 public sealed partial class App: Application, Views.Interfaces.IWindowHelper {
-    private readonly List<Window> windows = [];
-    private MainWindow? mainWindow;
+    private static readonly IHost host = Host.CreateDefaultBuilder().ConfigureServices((context, services) => {
+        Services.Configure(services);
+    }).Build();
 
-    public IHost Host { get; private set; }
+    static App() {
+        Services.Provider = host.Services;
+    }
+
+    private readonly List<Window> windows = [];
+    private MainWindow? mainWindow = null;
 
     public App() {
         InitializeComponent();
-
-        Host = Microsoft.Extensions.Hosting.Host
-            .CreateDefaultBuilder()
-            .ConfigureServices((context, services) => {
-                Services.Configure(services);
-            })
-            .Build();
-
-        Services.Provider = Host.Services;
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args) {
@@ -40,9 +37,16 @@ public sealed partial class App: Application, Views.Interfaces.IWindowHelper {
     }
 
     private void Window_Closed(object sender, WindowEventArgs args) {
+        if (mainWindow is null) {
+            return;
+        }
+
         windows.RemoveAll(w => w == (Window)sender);
         if (ReferenceEquals(sender, mainWindow)) {
             mainWindow = null;
+            foreach (var window in windows) {
+                window.Close();
+            }
         }
     }
 

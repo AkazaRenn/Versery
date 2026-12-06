@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Models;
 using Models.Utilities;
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace ViewModels.Abstractions;
 
@@ -175,7 +174,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     private async void FillRemainingItems() {
         using var _ = await loadLock.Lock();
-        await Task.Delay(2000);
+        await Task.Delay(1000);
         if (!client.SignedIn || ViewModels.Count == 0) {
             return;
         }
