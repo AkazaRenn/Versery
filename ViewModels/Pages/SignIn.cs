@@ -1,10 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Models.Server;
+using ViewModels.Interfaces;
 
 namespace ViewModels.Pages;
 
-public sealed partial class SignIn: ObservableObject {
+public sealed partial class SignIn: ObservableObject, IPage {
+    public bool CanPost => false;
+
     private Authentication? authentication = null;
 
     [ObservableProperty]

@@ -6,6 +6,7 @@
     xmlns:winex="using:WinUIEx"
     xmlns:controls="using:Views.Controls"
     xmlns:pages="using:Views.Pages"
+    xmlns:utilities="using:Views.Utilities"
     xmlns:extensions="using:Views.Extensions"
     xmlns:fluenticons="using:FluentIcons.WinUI"
     Title="Versery"
@@ -43,8 +44,8 @@
         <controls:UserProfileButton
             x:Name="UserProfileButton"
             Grid.Row="0"
-            Width="40"
-            Height="40"
+            Width="32"
+            Height="32"
             CornerRadius="999"
             HorizontalAlignment="Right"
             VerticalAlignment="Center"
@@ -63,7 +64,8 @@
             VerticalAlignment="Bottom"
             HorizontalAlignment="Right"
             Margin="0, 0, 16, 16"
-            IsEnabled="{x:Bind viewModel.PostEnabled, Mode=OneWay}"
+            Visibility="{x:Bind utilities:Converters.BoolToVisibility(viewModel.PostEnabled), Mode=OneWay}"
+            extensions:UIElement.FadeVisibility="True"
             Tapped="PostButton_Tapped">
             <fluenticons:FluentIcon
                 Icon="Edit"

@@ -1,12 +1,14 @@
 using Models;
-using Models.DataPersistence;
 using Models.Enumerations;
 using ViewModels.Abstractions;
 using ViewModels.Controls;
+using ViewModels.Interfaces;
 
 namespace ViewModels.Pages;
 
-public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.Entities.Timeline> {
+public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.Entities.Timeline>, IPage {
+    public bool CanPost => true;
+
     public override string PersistedScrollPosition {
         get => client.ScrollPosition?.HomeBase64 ?? string.Empty;
         set => client.ScrollPosition?.HomeBase64 = value;

@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml.Controls;
+using ViewModels.Interfaces;
 using Views.Interfaces;
 
 namespace Views.Pages;
 
 internal sealed partial class Notifications: Page, INavigationPage {
     private readonly ViewModels.Pages.Notifications viewModel = new();
+    public IPage ViewModel => viewModel;
 
     public Notifications() {
         InitializeComponent();

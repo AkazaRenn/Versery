@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Models;
 using Models.DataPersistence;
 using Models.Utilities;
+using ViewModels.Interfaces;
 
 namespace ViewModels;
 
@@ -13,9 +14,12 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
 
     [ObservableProperty]
     public partial Uri? Avatar { get; set; }
-
     [ObservableProperty]
     public partial bool PostEnabled { get; set; } = false;
+
+    public void Navigated(IPage page) {
+        PostEnabled = page.CanPost;
+    }
 
     void IRecipient<Messages.SignInRequested>.Receive(Messages.SignInRequested _) {
         NavigationRequested?.Invoke(Enumerations.Page.SignIn, null);

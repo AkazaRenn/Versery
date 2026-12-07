@@ -141,10 +141,14 @@ public sealed partial class MainWindow: WindowEx, IGraphicsDeviceProvider {
     private void Frame_Navigated(object sender, NavigationEventArgs e) {
         Navigation.IsBackEnabled = Frame.CanGoBack;
 
-        if (((Navigation.SelectedItem is not NavigationViewItem navigationViewItem) ||
-            (navigationViewItem.Tag as Type != e.SourcePageType)) &&
-            navigationItems.TryGetValue(e.SourcePageType, out var menuItem)) {
+        if (e.Content is INavigationPage page) {
+            viewModel.Navigated(page.ViewModel);
+        }
+
+        if (navigationItems.TryGetValue(e.Content.GetType(), out var menuItem)) {
             Navigation.SelectedItem = menuItem;
+        } else {
+            Navigation.SelectedItem = null;
         }
         UpdateNonClientInputPassthrough();
     }

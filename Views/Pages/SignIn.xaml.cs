@@ -1,11 +1,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using ViewModels.Interfaces;
 using Views.Interfaces;
 
 namespace Views.Pages;
 
 internal sealed partial class SignIn: Page, INavigationPage {
     private readonly ViewModels.Pages.SignIn viewModel = new();
+    public IPage ViewModel => viewModel;
 
     public SignIn() {
         InitializeComponent();

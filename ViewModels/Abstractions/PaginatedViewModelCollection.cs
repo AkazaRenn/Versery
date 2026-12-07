@@ -43,7 +43,6 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     protected readonly Client client = Models.Services.Get<Client>();
 
     private const uint itemsCountPerLoad = 40;
-    private const uint bootstrapLoadItemsCount = 20;
 
     public PaginatedViewModelCollection() {
         loadLock.StateChanged += isLocked => IsLoading = isLocked;
@@ -77,7 +76,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     }
 
     private async Task LoadMoreItems(bool refresh = true) {
-        using var _ = await loadLock.Lock();
+        using var releaser = await loadLock.Lock();
         if (!client.SignedIn) {
             return;
         }
@@ -163,8 +162,8 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         int currentVersion = Version;
         var anchorId = string.IsNullOrWhiteSpace(PersistedScrollAnchorId) ? null : PersistedScrollAnchorId;
-        var afterCount = anchorId is null ? bootstrapLoadItemsCount : bootstrapLoadItemsCount / 2;
-        var entities = GetFromDatabase(anchorId, afterCount, bootstrapLoadItemsCount - afterCount);
+        var afterCount = anchorId is null ? itemsCountPerLoad : itemsCountPerLoad / 2;
+        var entities = GetFromDatabase(anchorId, afterCount, itemsCountPerLoad - afterCount);
         var viewModels = entities.Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
         foreach (var viewModel in viewModels) {
             ViewModels.Add(viewModel);
@@ -173,7 +172,13 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
     }
 
     private async void FillRemainingItems() {
-        using var _ = await loadLock.Lock();
+        using var releaser = await loadLock.Lock();
+        if (ViewModels.Count == 0) {
+            // must not await to avoid deadlock
+            _ = LoadMoreItems(true);
+            return;
+        }
+
         await Task.Delay(1000);
         if (!client.SignedIn || ViewModels.Count == 0) {
             return;

@@ -1,11 +1,13 @@
 ﻿using Models;
-using Models.DataPersistence;
 using ViewModels.Abstractions;
 using ViewModels.Controls;
+using ViewModels.Interfaces;
 
 namespace ViewModels.Pages;
 
-public sealed partial class Notifications: PaginatedViewModelCollection<Notification, Models.Entities.Notification> {
+public sealed partial class Notifications: PaginatedViewModelCollection<Notification, Models.Entities.Notification>, IPage {
+    public bool CanPost => true;
+
     public override string PersistedScrollPosition {
         get => client.ScrollPosition?.NotificationsBase64 ?? string.Empty;
         set => client.ScrollPosition?.NotificationsBase64 = value;
