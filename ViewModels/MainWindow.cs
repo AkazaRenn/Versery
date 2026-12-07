@@ -36,8 +36,7 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
         var signedIn = client.SignedIn;
         PostEnabled = signedIn;
         if (signedIn) {
-            var uri = (await client.AccountTask).Avatar;
-            if (uri is not null) {
+            if (client.UserData.User?.Avatar is { } uri) {
                 Avatar = await Cache.Get(uri);
             }
         }

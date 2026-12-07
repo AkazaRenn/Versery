@@ -1,3 +1,4 @@
+using Models.DataPersistence;
 using Models.Enumerations;
 using Models.Server;
 using Models.Server.Entities;
@@ -7,36 +8,6 @@ namespace Models;
 
 public sealed partial class Client {
     private Server server = null!;
-
-    private readonly Lock instanceLock = new();
-    public Task<Instance> InstanceTask {
-        get {
-            lock (instanceLock) {
-                return field ??= server.Instance.GetInstanceV2();
-            }
-        }
-    } = null;
-
-    private readonly Lock accountLock = new();
-    public Task<CredentialAccount> AccountTask {
-        get {
-            lock (accountLock) {
-                return field ??= server.Accounts.GetAccountVerifyCredentials();
-            }
-        }
-    } = null;
-
-    private readonly Lock emojisLock = new();
-    public Task<IReadOnlyList<CustomEmoji>> EmojisTask {
-        get {
-            lock (emojisLock) {
-                return field ??= GetCustomEmojisVisibleInPicker();
-            }
-        }
-    } = null;
-    private async Task<IReadOnlyList<CustomEmoji>> GetCustomEmojisVisibleInPicker() {
-        return [.. (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker)];
-    }
 
     public async Task<Page<Entities.Timeline>> GetTimelineFromServer(TimelineType type, uint count, string? afterId) {
         var response = type switch {

@@ -30,10 +30,9 @@ public sealed partial class PostPanel: ObservableObject {
     public static CultureInfo[] LanguageList => Constants.LanguageList;
 
     private async void SetDefaultProperties() {
-        var account = await client.AccountTask;
-        if (account is not null) {
-            Visibility = account.Source.Privacy.Client;
-            Language = account.Source.Language ?? Language;
+        if (client.UserData?.User is { } user) {
+            Visibility = user.Source.Privacy.Client;
+            Language = user.Source.Language ?? Language;
         }
     }
 
@@ -66,7 +65,7 @@ public sealed partial class PostPanel: ObservableObject {
             return;
         }
         const int emojiBatchSize = 30;
-        var serverEmojis = await client.EmojisTask;
+        var serverEmojis = client.UserData.Emojis;
         var emojisToAdd = serverEmojis.Skip(emojis.Count).Take(emojiBatchSize);
         foreach (var emoji in emojisToAdd) {
             emojis.Add(new Emoji(emoji.Shortcode, emoji.Url));
