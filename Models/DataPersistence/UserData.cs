@@ -12,7 +12,7 @@ public class UserData {
 
     public CredentialAccount? User {
         get;
-        set {
+        internal set {
             if (field == value) {
                 return;
             }
@@ -22,7 +22,7 @@ public class UserData {
     }
     public Instance? Instance {
         get;
-        set {
+        internal set {
             if (field == value) {
                 return;
             }
@@ -32,7 +32,7 @@ public class UserData {
     }
     public ICollection<CustomEmoji> Emojis {
         get;
-        set {
+        internal set {
             if (field == value) {
                 return;
             }
@@ -48,7 +48,7 @@ public class UserData {
         Emojis = Get<CustomEmoji[]>(nameof(Emojis)) ?? [];
     }
 
-    private T? Get<T>(string propertyName) where T: class {
+    private T? Get<T>(string propertyName) where T : class {
         try {
             var path = Path.Combine(ApplicationData.Current.LocalFolder.Path, account, $"{propertyName}.json");
             var json = File.ReadAllText(path);
