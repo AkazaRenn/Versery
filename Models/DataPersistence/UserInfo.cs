@@ -7,16 +7,14 @@ using System.Text.Json.Serialization.Metadata;
 namespace Models.DataPersistence;
 
 public sealed class UserInfo(): JsonFile<UserInfo>, IJsonFile<UserInfo> {
-    public static JsonTypeInfo<UserInfo> TypeInfo => UserInfoContext.Default.UserInfo;
-
     public CredentialAccount? Account { get; set; } = null;
     public Instance? Instance { get; set; } = null;
     public ICollection<CustomEmoji> Emojis { get; set; } = [];
 
+    public static JsonTypeInfo<UserInfo> TypeInfo => UserInfoContext.Default.UserInfo;
     public UserInfo(string id) : this() {
         this.id = id;
     }
-
 }
 
 [JsonSerializable(typeof(UserInfo))]

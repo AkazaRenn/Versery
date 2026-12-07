@@ -18,20 +18,27 @@ public abstract class JsonFile<T> where T : JsonFile<T>, IJsonFile<T>, new() {
         return value;
     }
 
-    public async Task Save() {
+    public void Save() {
+        using var _ = ioLock.LockSynced();
+        SaveInternal();
+    }
+
+    public async Task SaveAsync() {
         using var _ = await ioLock.Lock();
-        await Task.Run(() => {
-            var path = GetPath(id);
-            var directory = Path.GetDirectoryName(path)!;
-            var temporaryPath = Path.GetTempFileName();
-            Directory.CreateDirectory(directory);
-            try {
-                File.WriteAllText(temporaryPath, JsonSerializer.Serialize((T)this, T.TypeInfo));
-                File.Move(temporaryPath, path, true);
-            } finally {
-                File.Delete(temporaryPath);
-            }
-        });
+        await Task.Run(SaveInternal);
+    }
+
+    private void SaveInternal() {
+        var path = GetPath(id);
+        var directory = Path.GetDirectoryName(path)!;
+        var temporaryPath = Path.GetTempFileName();
+        Directory.CreateDirectory(directory);
+        try {
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize((T)this, T.TypeInfo));
+            File.Move(temporaryPath, path, true);
+        } finally {
+            File.Delete(temporaryPath);
+        }
     }
 
     private readonly AsyncLock ioLock = new();

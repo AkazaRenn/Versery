@@ -6,15 +6,14 @@ using ViewModels.Controls;
 namespace ViewModels.Pages;
 
 public sealed partial class Notifications: PaginatedViewModelCollection<Notification, Models.Entities.Notification> {
-    private readonly Settings settings = Services.Get<Settings>();
-
     public override string PersistedScrollPosition {
-        get => settings.NotificationsScrollPosition;
-        set => settings.NotificationsScrollPosition = value;
+        get => client.ScrollPosition?.NotificationsBase64 ?? string.Empty;
+        set => client.ScrollPosition?.NotificationsBase64 = value;
     }
+
     protected override string PersistedScrollAnchorId {
-        get => settings.NotificationsScrollAnchorId;
-        set => settings.NotificationsScrollAnchorId = value;
+        get => client.ScrollPosition?.NotificationsAnchorId ?? string.Empty;
+        set => client.ScrollPosition?.NotificationsAnchorId = value;
     }
 
     protected override Notification CreateViewModel(Models.Entities.Notification entity, int version) {

@@ -9,6 +9,7 @@ public sealed partial class Client {
 
     public bool SignedIn => server is not null && database is not null && UserInfo is not null;
     public UserInfo? UserInfo { get; private set; } = null;
+    public ScrollPosition? ScrollPosition { get; private set; } = null;
 
     public Client() {
         // Flushes pending writes and closes the stores on exit
@@ -20,6 +21,7 @@ public sealed partial class Client {
         }
         database = new(userId);
         UserInfo = UserInfo.Load(userId);
+        ScrollPosition = ScrollPosition.Load(userId);
 
         var split = userId.Split('@');
         if (split.Length != 2) {
@@ -55,6 +57,7 @@ public sealed partial class Client {
             Instance = instance,
             Emojis = emojis,
         };
+        ScrollPosition = ScrollPosition.Load(userId);
         settings.ActiveUser = userId;
 
         StrongReferenceMessenger.Default.Send(new Messages.SignInCompleted());
@@ -68,20 +71,22 @@ public sealed partial class Client {
         var userInfo = UserInfo;
         int retryIntervalMs = 10000;
         const int maxRetries = 5;
-        for (int i = 0; i < maxRetries; i++) {
-            if (!ReferenceEquals(userInfo, UserInfo)) {
-                return;
+        await Task.Run(async () => {
+            for (int i = 0; i < maxRetries; i++) {
+                if (!ReferenceEquals(userInfo, UserInfo)) {
+                    return;
+                }
+                try {
+                    userInfo.Account = await server.Accounts.GetAccountVerifyCredentials();
+                    userInfo.Instance = await server.Instance.GetInstanceV2();
+                    userInfo.Emojis = (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker).ToCollection();
+                    await userInfo.SaveAsync();
+                    return;
+                } catch (Exception) {
+                    await Task.Delay(retryIntervalMs);
+                    retryIntervalMs *= 2;
+                }
             }
-            try {
-                userInfo.Account = await server.Accounts.GetAccountVerifyCredentials();
-                userInfo.Instance = await server.Instance.GetInstanceV2();
-                userInfo.Emojis = (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker).ToCollection();
-                await userInfo.Save();
-                return;
-            } catch (Exception) {
-                await Task.Delay(retryIntervalMs);
-                retryIntervalMs *= 2;
-            }
-        }
+        });
     }
 }

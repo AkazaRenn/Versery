@@ -7,15 +7,14 @@ using ViewModels.Controls;
 namespace ViewModels.Pages;
 
 public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.Entities.Timeline> {
-    private readonly Settings settings = Services.Get<Settings>();
-
     public override string PersistedScrollPosition {
-        get => settings.HomeScrollPosition;
-        set => settings.HomeScrollPosition = value;
+        get => client.ScrollPosition?.HomeBase64 ?? string.Empty;
+        set => client.ScrollPosition?.HomeBase64 = value;
     }
+
     protected override string PersistedScrollAnchorId {
-        get => settings.HomeScrollAnchorId;
-        set => settings.HomeScrollAnchorId = value;
+        get => client.ScrollPosition?.HomeAnchorId ?? string.Empty;
+        set => client.ScrollPosition?.HomeAnchorId = value;
     }
 
     protected override Timeline CreateViewModel(Models.Entities.Timeline entity, int version) {
