@@ -18,7 +18,7 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
     public partial bool PostEnabled { get; set; } = false;
 
     public void Navigated(IPage page) {
-        PostEnabled = page.CanPost;
+        PostEnabled = page.CanPost && client.SignedIn;
     }
 
     void IRecipient<Messages.SignInRequested>.Receive(Messages.SignInRequested _) {
@@ -37,9 +37,7 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
     }
 
     private async Task UpdateInfo() {
-        var signedIn = client.SignedIn;
-        PostEnabled = signedIn;
-        if (signedIn) {
+        if (client.SignedIn) {
             if (client.UserInfo?.Account?.Avatar is { } uri) {
                 Avatar = await Cache.Get(uri);
             }

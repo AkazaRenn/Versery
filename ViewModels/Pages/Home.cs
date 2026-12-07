@@ -1,4 +1,3 @@
-using Models;
 using Models.Enumerations;
 using ViewModels.Abstractions;
 using ViewModels.Controls;
@@ -23,11 +22,11 @@ public sealed partial class Home: PaginatedViewModelCollection<Timeline, Models.
         return new(entity, version);
     }
 
-    protected override Models.Entities.Timeline[] GetFromDatabase(string? id, uint afterCount, uint beforeCount) {
+    protected override Models.Entities.Page<Models.Entities.Timeline> GetFromDatabase(string? id, uint afterCount, uint beforeCount) {
         return client.GetTimeline(id, afterCount, beforeCount);
     }
 
-    protected override async Task<Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId) {
+    protected override async Task<Models.Entities.Page<Models.Entities.Timeline>> GetFromServer(uint count, string? afterId) {
         return await client.GetTimelineFromServer(TimelineType.Home, count, afterId);
     }
 }

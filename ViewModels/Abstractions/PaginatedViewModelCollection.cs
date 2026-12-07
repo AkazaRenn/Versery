@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using Models;
+using Models.Entities;
 using Models.Utilities;
 using System.Collections.ObjectModel;
 
@@ -15,7 +16,6 @@ public abstract partial class PaginatedViewModelCollection: ObservableObject {
     [ObservableProperty]
     public partial bool MoreEntitiesToLoad { get; protected set; } = true;
 }
-
 
 public abstract class PaginatedViewModelCollection<ViewModel, Entity>: PaginatedViewModelCollection, IRecipient<Messages.SignInCompleted>
     where ViewModel : PaginatedViewModel
@@ -37,7 +37,7 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     public abstract string PersistedScrollPosition { get; set; }
     protected abstract string PersistedScrollAnchorId { get; set; }
-    protected abstract Entity[] GetFromDatabase(string? id = null, uint afterCount = 0, uint beforeCount = 0);
+    protected abstract Page<Entity> GetFromDatabase(string? id = null, uint afterCount = 0, uint beforeCount = 0);
     protected abstract Task<Page<Entity>> GetFromServer(uint count = itemsCountPerLoad, string? afterId = null);
     protected abstract ViewModel CreateViewModel(Entity entity, int version);
     protected readonly Client client = Models.Services.Get<Client>();
@@ -77,9 +77,6 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
     private async Task LoadMoreItems(bool refresh = true) {
         using var releaser = await loadLock.Lock();
-        if (!client.SignedIn) {
-            return;
-        }
 
         int startingIndex = refresh ? 0 : ViewModels.Count;
         int currentVersion = Version;
@@ -149,22 +146,17 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
 
         var page = await GetFromServer(itemsCountPerLoad, afterId);
         if ((page.Items.Length == 0) && (startingIndex > 0)) {
-            var entities = GetFromDatabase(afterId, itemsCountPerLoad);
-            page = new(entities, entities.Length >= itemsCountPerLoad);
+            page = GetFromDatabase(afterId, itemsCountPerLoad);
         }
         return new Page<ViewModel>([.. page.Items.Select(x => CreateViewModel(x, version))], page.More);
     }
 
     private void LoadInitialItems() {
-        if (!client.SignedIn) {
-            return;
-        }
-
         int currentVersion = Version;
         var anchorId = string.IsNullOrWhiteSpace(PersistedScrollAnchorId) ? null : PersistedScrollAnchorId;
         var afterCount = anchorId is null ? itemsCountPerLoad : itemsCountPerLoad / 2;
-        var entities = GetFromDatabase(anchorId, afterCount, itemsCountPerLoad - afterCount);
-        var viewModels = entities.Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
+        var page = GetFromDatabase(anchorId, afterCount, itemsCountPerLoad - afterCount);
+        var viewModels = page.Items.Select(x => CreateViewModel(x, currentVersion)).ToArray();
         foreach (var viewModel in viewModels) {
             ViewModels.Add(viewModel);
             viewModel.Update(currentVersion);
@@ -179,15 +171,12 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
             return;
         }
 
-        await Task.Delay(1000);
-        if (!client.SignedIn || ViewModels.Count == 0) {
-            return;
-        }
+        await Task.Delay(2000);
 
         int currentVersion = Version;
         var previous = await Task.Run(() => {
-            var entities = GetFromDatabase(ViewModels[0].PaginateId, beforeCount: int.MaxValue);
-            return entities.Reverse().Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
+            var page = GetFromDatabase(ViewModels[0].PaginateId, beforeCount: int.MaxValue);
+            return page.Items.Reverse().Select(entity => CreateViewModel(entity, currentVersion)).ToArray();
         });
         for (var i = 0; i < previous.Length; i++) {
             ViewModels.Insert(i, previous[i]);

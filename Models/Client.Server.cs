@@ -1,3 +1,4 @@
+using Models.Entities;
 using Models.Enumerations;
 using Models.Server;
 using Models.Server.Entities;
@@ -6,9 +7,13 @@ using Refit;
 namespace Models;
 
 public sealed partial class Client {
-    private Server server = null!;
+    private Server? server = null;
 
     public async Task<Page<Entities.Timeline>> GetTimelineFromServer(TimelineType type, uint count, string? afterId) {
+        if (!SignedIn) {
+            return new([]);
+        }
+
         var response = type switch {
             TimelineType.Home => await server.Timelines.GetTimelineHome(limit: (int)count, max_id: afterId),
             TimelineType.Federated => await server.Timelines.GetTimelinePublic(limit: (int)count, local: false, max_id: afterId),
@@ -22,6 +27,10 @@ public sealed partial class Client {
     }
 
     public async Task<Page<Entities.Notification>> GetNotificationFromServer(uint count, string? afterId) {
+        if (!SignedIn) {
+            return new([]);
+        }
+
         var response = await server.Notifications.GetNotificationsV2(limit: (int)count, max_id: afterId);
 
         var nextLink = Refit.GeneratedPaging.NextLink(response, "Link");
@@ -30,15 +39,27 @@ public sealed partial class Client {
     }
 
     public async Task PostStatus(TextStatus textStatus) {
+        if (!SignedIn) {
+            throw new InvalidOperationException("Not signed in.");
+        }
+
         await server.Status.CreateStatus(textStatus);
     }
 
-    public async Task<Status> FavouriteStatus(string id, bool state) {
+    public async Task<Entities.Status> FavouriteStatus(string id, bool state) {
+        if (!SignedIn) {
+            throw new InvalidOperationException("Not signed in.");
+        }
+
         var status = state ? await server.Status.PostStatusFavourite(id) : await server.Status.PostStatusUnfavourite(id);
         return AddStatus(status);
     }
 
-    public async Task<Status> ReblogStatus(string id, bool state) {
+    public async Task<Entities.Status> ReblogStatus(string id, bool state) {
+        if (!SignedIn) {
+            throw new InvalidOperationException("Not signed in.");
+        }
+
         var status = state ? await server.Status.PostStatusReblog(id) : await server.Status.PostStatusUnreblog(id);
         return AddStatus(status);
     }

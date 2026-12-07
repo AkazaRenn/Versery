@@ -1,5 +1,4 @@
-﻿using Models;
-using ViewModels.Abstractions;
+﻿using ViewModels.Abstractions;
 using ViewModels.Controls;
 using ViewModels.Interfaces;
 
@@ -22,11 +21,11 @@ public sealed partial class Notifications: PaginatedViewModelCollection<Notifica
         return new(entity, version);
     }
 
-    protected override Models.Entities.Notification[] GetFromDatabase(string? id, uint afterCount, uint beforeCount) {
+    protected override Models.Entities.Page<Models.Entities.Notification> GetFromDatabase(string? id, uint afterCount, uint beforeCount) {
         return client.GetNotification(id, afterCount, beforeCount);
     }
 
-    protected override async Task<Page<Models.Entities.Notification>> GetFromServer(uint count, string? afterId) {
+    protected override async Task<Models.Entities.Page<Models.Entities.Notification>> GetFromServer(uint count, string? afterId) {
         return await client.GetNotificationFromServer(count, afterId);
     }
 }

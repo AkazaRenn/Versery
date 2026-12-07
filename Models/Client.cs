@@ -1,13 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Models.DataPersistence;
 using Models.Utilities;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Models;
 
 public sealed partial class Client {
     private readonly Settings settings = Services.Get<Settings>();
 
-    public bool SignedIn => server is not null && database is not null && UserInfo is not null;
+    [MemberNotNullWhen(true, nameof(server), nameof(database))]
+    public bool SignedIn => server is not null && database is not null;
+
     public UserInfo? UserInfo { get; private set; } = null;
     public ScrollPosition? ScrollPosition { get; private set; } = null;
 
