@@ -137,5 +137,5 @@ internal sealed class Store<T>: IDisposable
 [JsonSerializable(typeof(Entities.Notification), TypeInfoPropertyName = "DatabaseNotification")]
 [JsonSerializable(typeof(Entities.NotificationGroup), TypeInfoPropertyName = "DatabaseNotificationGroup")]
 [JsonSerializable(typeof(Entities.Status), TypeInfoPropertyName = "DatabaseStatus")]
-[JsonSerializable(typeof(Entities.Timeline))]
+[JsonSerializable(typeof(Entities.Timeline), TypeInfoPropertyName = "DatabaseTimeline")]
 internal sealed partial class StoreJsonContext: JsonSerializerContext;

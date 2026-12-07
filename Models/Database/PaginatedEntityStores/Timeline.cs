@@ -3,4 +3,4 @@
 namespace Models.Database.PaginatedEntityStores;
 
 internal sealed class Timeline(string id)
-    : PaginatedEntityStore<Entities.Timeline>(id, StoreJsonContext.Default.Timeline);
+    : PaginatedEntityStore<Entities.Timeline>(id, StoreJsonContext.Default.DatabaseTimeline);

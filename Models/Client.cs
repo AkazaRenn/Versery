@@ -5,21 +5,21 @@ using Models.Utilities;
 namespace Models;
 
 public sealed partial class Client {
-    private readonly Settings applicationStates = Services.Get<Settings>();
+    private readonly Settings settings = Services.Get<Settings>();
 
-    public bool SignedIn => server is not null && database is not null && UserData is not null;
-    public UserData UserData { get; private set; } = null!;
+    public bool SignedIn => server is not null && database is not null && UserInfo is not null;
+    public UserInfo? UserInfo { get; private set; } = null;
 
     public Client() {
         // Flushes pending writes and closes the stores on exit
         AppDomain.CurrentDomain.ProcessExit += (_, _) => database?.Dispose();
 
-        var userId = applicationStates.ActiveUser;
+        var userId = settings.ActiveUser;
         if (string.IsNullOrWhiteSpace(userId)) {
             return;
         }
         database = new(userId);
-        UserData = new(userId);
+        UserInfo = UserInfo.Load(userId);
 
         var split = userId.Split('@');
         if (split.Length != 2) {
@@ -32,7 +32,7 @@ public sealed partial class Client {
         }
         server = new(instanceId, accessToken);
 
-        UpdateUserData();
+        UpdateUserInfo();
     }
 
     internal async Task NewUser(string instanceId, string accessToken) {
@@ -47,31 +47,36 @@ public sealed partial class Client {
         var userId = $"{account.Username}@{canonicalInstance}";
 
         Credentials.AddAccessToken(userId, accessToken);
-        applicationStates.ActiveUser = userId;
 
         database?.Dispose();
         database = new(userId);
-        UserData = new(userId) {
-            User = account,
+        UserInfo = new(userId) {
+            Account = account,
             Instance = instance,
             Emojis = emojis,
         };
+        settings.ActiveUser = userId;
 
         StrongReferenceMessenger.Default.Send(new Messages.SignInCompleted());
     }
 
-    private async void UpdateUserData() {
-        var userData = UserData;
+    private async void UpdateUserInfo() {
+        if (UserInfo is null) {
+            return;
+        }
+
+        var userInfo = UserInfo;
         int retryIntervalMs = 10000;
         const int maxRetries = 5;
         for (int i = 0; i < maxRetries; i++) {
-            if (!ReferenceEquals(userData, UserData)) {
+            if (!ReferenceEquals(userInfo, UserInfo)) {
                 return;
             }
             try {
-                userData.User = await server.Accounts.GetAccountVerifyCredentials();
-                userData.Instance = await server.Instance.GetInstanceV2();
-                userData.Emojis = (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker).ToCollection();
+                userInfo.Account = await server.Accounts.GetAccountVerifyCredentials();
+                userInfo.Instance = await server.Instance.GetInstanceV2();
+                userInfo.Emojis = (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker).ToCollection();
+                await userInfo.Save();
                 return;
             } catch (Exception) {
                 await Task.Delay(retryIntervalMs);
