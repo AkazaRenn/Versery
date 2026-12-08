@@ -6,7 +6,8 @@
     xmlns:components="using:Views.Controls.Components"
     xmlns:extensions="using:Views.Extensions"
     xmlns:utilities="using:Views.Utilities"
-    xmlns:fluenticons="using:FluentIcons.WinUI">
+    xmlns:fluenticons="using:FluentIcons.WinUI"
+    IsEnabled="False">
     <Rectangle
         x:Name="Blur"
         Fill="{x:Bind components:MediaPreview.DefaultBlur}"/>

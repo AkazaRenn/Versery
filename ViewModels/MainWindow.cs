@@ -18,7 +18,7 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
     public partial bool PostEnabled { get; set; } = false;
 
     public void Navigated(IPage page) {
-        PostEnabled = page.CanPost && client.SignedIn;
+        PostEnabled = page.CanPost && (client.UserInfo is not null);
     }
 
     void IRecipient<Messages.SignInRequested>.Receive(Messages.SignInRequested _) {
@@ -27,20 +27,19 @@ public sealed partial class MainWindow: ObservableObject, IRecipient<Messages.Si
 
     void IRecipient<Messages.SignInCompleted>.Receive(Messages.SignInCompleted message) {
         NavigationRequested?.Invoke(Enumerations.Page.Home, null);
-        _ = UpdateInfo();
+        UpdateInfo();
     }
 
     public MainWindow() {
         StrongReferenceMessenger.Default.Register<Messages.SignInRequested>(this);
         StrongReferenceMessenger.Default.Register<Messages.SignInCompleted>(this);
-        _ = UpdateInfo();
+        client.UserInfoUpdated += UpdateInfo;
+        UpdateInfo();
     }
 
-    private async Task UpdateInfo() {
-        if (client.SignedIn) {
-            if (client.UserInfo?.Account?.Avatar is { } uri) {
-                Avatar = await Cache.Get(uri);
-            }
+    private async void UpdateInfo() {
+        if (client.UserInfo?.Account?.Avatar is { } uri) {
+            Avatar = await Cache.Get(uri);
         }
     }
 }

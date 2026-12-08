@@ -9,10 +9,12 @@ public sealed partial class Client {
     private readonly Settings settings = Services.Get<Settings>();
 
     [MemberNotNullWhen(true, nameof(server), nameof(database))]
-    public bool SignedIn => server is not null && database is not null;
+    private bool SignedIn => server is not null && database is not null;
 
     public UserInfo? UserInfo { get; private set; } = null;
     public ScrollPosition? ScrollPosition { get; private set; } = null;
+
+    public event Action? UserInfoUpdated;
 
     public Client() {
         // Flushes pending writes and closes the stores on exit
@@ -70,26 +72,36 @@ public sealed partial class Client {
         if (UserInfo is null) {
             return;
         }
+        if (!SignedIn) {
+            return;
+        }
 
+        var server = this.server;
         var userInfo = UserInfo;
         int retryIntervalMs = 10000;
-        const int maxRetries = 5;
-        await Task.Run(async () => {
-            for (int i = 0; i < maxRetries; i++) {
-                if (!ReferenceEquals(userInfo, UserInfo)) {
-                    return;
-                }
+        int retries = 5;
+        bool updated = false;
+        for (; retries > 0; retries--) {
+            if (!ReferenceEquals(server, this.server) ||
+                !ReferenceEquals(userInfo, UserInfo)) {
+                return;
+            }
+            await Task.Run(async () => {
                 try {
                     userInfo.Account = await server.Accounts.GetAccountVerifyCredentials();
                     userInfo.Instance = await server.Instance.GetInstanceV2();
                     userInfo.Emojis = (await server.CustomEmojis.GetCustomEmojis()).Where(x => x.VisibleInPicker).ToCollection();
                     await userInfo.SaveAsync();
+                    updated = true;
                     return;
                 } catch (Exception) {
                     await Task.Delay(retryIntervalMs);
                     retryIntervalMs *= 2;
                 }
-            }
-        });
+            });
+        }
+        if (updated) {
+            UserInfoUpdated?.Invoke();
+        }
     }
 }

@@ -171,8 +171,6 @@ public abstract class PaginatedViewModelCollection<ViewModel, Entity>: Paginated
             return;
         }
 
-        await Task.Delay(2000);
-
         int currentVersion = Version;
         var previous = await Task.Run(() => {
             var page = GetFromDatabase(ViewModels[0].PaginateId, beforeCount: int.MaxValue);

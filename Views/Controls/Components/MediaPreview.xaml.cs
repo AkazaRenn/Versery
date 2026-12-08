@@ -41,7 +41,8 @@ internal sealed partial class MediaPreview: ImageButton {
         get;
         set {
             if (field != value) {
-                field = IsEnabled = value;
+                field = value;
+                IsEnabled = !value;
                 if (BitmapImage.UriSource is not null) {
                     Blur.Opacity = value ? 1 : 0;
                 }
